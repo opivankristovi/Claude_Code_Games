@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="utf-8">
 <title>Mah - Mahjong Solitaire</title>
@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1118">
-<meta name="description" content="Mah - Mahjong Solitaire: 84 built-in layouts, seeded random layout generator, daily challenges in 7 modes, and full 3D-style SVG tiles.">
+<meta name="description" content="Mah - Mahjong Solitaire: 84 ingebouwde borden, bordsamensteller met zaad, dagelijkse uitdagingen in 7 standen en volledige 3D-stijl SVG-stenen.">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -640,6 +640,30 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
 .msg-sub { font-size: 1.05rem; color: #cbd5e1; margin: 4px 0; }
 .msg-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 
+/* Language Switch Pill (NL / EN) */
+.lang-switch {
+  display: inline-flex; align-items: center; padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgb(52 211 153 / 38%);
+  background: rgb(15 23 34 / 78%);
+  cursor: pointer; font-family: var(--font);
+  font-size: 0.76rem; font-weight: 800; letter-spacing: .04em; line-height: 1;
+  flex-shrink: 0;
+  transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+.lang-switch:hover { border-color: rgb(52 211 153 / 78%); box-shadow: 0 0 10px rgb(52 211 153 / 18%); }
+.lang-switch:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+.lang-switch .lang-opt {
+  padding: 5px 8px; border-radius: 999px;
+  color: #94a3b8; transition: color .15s, background-color .15s;
+}
+.lang-switch[data-lang="nl"] .lang-opt[data-opt="nl"],
+.lang-switch[data-lang="en"] .lang-opt[data-opt="en"] {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+}
+
 /* Responsive compact labels */
 @media (max-width: 820px) {
   .ctrl-btn .label { display: none; }
@@ -647,10 +671,20 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
   .brand-btn .label { display: inline; font-size: 0.95rem; }
 }
 @media (max-width: 520px) {
+  .controls { padding: 6px 8px; gap: 4px; flex-wrap: wrap; }
+  .ctrl { gap: 3px; }
+  .ctrl-btn { padding: 5px 6px; gap: 4px; }
+  .ctrl-btn svg { width: 17px; height: 17px; }
+  .brand-btn svg { width: 20px; height: 20px; }
+  .shuffle-badge { padding: 1px 5px; font-size: 0.7rem; }
+  .lang-switch .lang-opt { padding: 4px 6px; font-size: 0.72rem; }
   .modal-card { padding: 14px; }
-  .stats-bar { gap: 10px; font-size: 0.82rem; }
+  .stats-bar { gap: 8px; font-size: 0.8rem; }
   .start-art { width: 210px; }
   .start-button { font-size: 1.4rem; padding: 24px 32px; }
+}
+@media (max-width: 440px) {
+  .brand-btn .label { display: none; }
 }
 </style>
 </head>
@@ -666,37 +700,41 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
   <!-- Top Controls -->
   <header class="controls controls-top">
     <div class="ctrl">
-      <button type="button" class="ctrl-btn brand-btn" id="btn-help" title="Help &amp; Tutorial (H)">
+      <button type="button" class="ctrl-btn brand-btn" id="btn-help" data-i18n-title="HELP_BTN_TITLE" title="Hulp &amp; Uitleg (H)">
         <svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm6 3v3H7v2h4v2H7v2h4v3h2v-3h4v-2h-4v-2h4V9h-4V6h-2z"/></svg>
         <span class="label">Mah</span>
       </button>
-      <button type="button" class="ctrl-btn daily-pill-btn" id="btn-daily" title="Daily Challenge (D)">
+      <button type="button" class="ctrl-btn daily-pill-btn" id="btn-daily" data-i18n-title="DAILY_BTN_TITLE" title="Dagelijkse uitdaging (D)">
         <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm-7-7h5v5h-5v-5z"/></svg>
-        <span class="label">Daily</span>
+        <span class="label" data-i18n="DAILY_SHORT">Dagelijks</span>
         <span class="dot-badge" id="daily-dot" hidden></span>
+      </button>
+      <button type="button" class="lang-switch" id="btn-lang-toggle" role="switch" aria-checked="true" data-lang="nl" data-i18n-title="LANG_TOGGLE_TITLE" data-i18n-aria="LANG_TOGGLE_ARIA" title="Taal wisselen: Nederlands / English (L)" aria-label="Taal wisselen tussen Nederlands en Engels">
+        <span class="lang-opt" data-opt="nl">NL</span>
+        <span class="lang-opt" data-opt="en">EN</span>
       </button>
     </div>
     <div class="ctrl">
-      <button type="button" class="ctrl-btn" id="btn-pause" title="Pause / Continue (P / Space)">
+      <button type="button" class="ctrl-btn" id="btn-pause" data-i18n-title="PAUSE_LONG" title="Onderbreken / Hervatten (P / Spatie)">
         <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-        <span class="label">Pause</span>
+        <span class="label" data-i18n="PAUSE">Pauze</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-shuffle" title="Shuffle tiles (M)">
+      <button type="button" class="ctrl-btn" id="btn-shuffle" data-i18n-title="SHUFFLE_LONG" title="Stenen schudden (M)">
         <svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-        <span class="label">Shuffle</span>
+        <span class="label" data-i18n="SHUFFLE">Schudden</span>
         <span class="shuffle-badge" id="shuffle-badge">3/3</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-undo" title="Undo last match (U)">
+      <button type="button" class="ctrl-btn" id="btn-undo" data-i18n-title="UNDO_LONG" title="Vorige zet ongedaan maken (U)">
         <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
-        <span class="label">Undo</span>
+        <span class="label" data-i18n="UNDO_SHORT">Ongedaan</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-hint" title="Show hint (T)">
+      <button type="button" class="ctrl-btn" id="btn-hint" data-i18n-title="HINT_LONG" title="Tip tonen (T)">
         <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
-        <span class="label">Hint</span>
+        <span class="label" data-i18n="HINT">Tip</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-newgame" title="New Game / Select Board (N)">
+      <button type="button" class="ctrl-btn" id="btn-newgame" data-i18n-title="RESTART_LONG" title="Nieuw spel / Bord kiezen (N)">
         <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z"/></svg>
-        <span class="label">New Game</span>
+        <span class="label" data-i18n="RESTART">Nieuw spel</span>
       </button>
     </div>
   </header>
@@ -705,24 +743,24 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
   <div class="challenge-hud hidden" id="challenge-hud">
     <span class="ch-name" id="ch-name"></span>
     <div class="ch-item ch-time" id="ch-time-wrap" hidden>
-      <small>Time left</small><span class="ch-val" id="ch-time">--:--</span>
+      <small data-i18n="CHALLENGE_TIME_LEFT">Resterende tijd</small><span class="ch-val" id="ch-time">--:--</span>
     </div>
     <div class="ch-item" id="ch-progress-wrap" hidden>
-      <small id="ch-progress-label">Matches</small>
+      <small id="ch-progress-label" data-i18n="CHALLENGE_MATCHES">Paren</small>
       <span class="ch-val" id="ch-progress-text">0 / 0</span>
       <div class="ch-bar"><div class="ch-bar-fill" id="ch-progress-fill"></div></div>
     </div>
     <div class="ch-item" id="ch-target-wrap" hidden>
-      <small>Target</small><span class="ch-val" id="ch-target-val">5000</span>
+      <small data-i18n="CHALLENGE_TARGET">Streefwaarde</small><span class="ch-val" id="ch-target-val">5000</span>
     </div>
     <div class="ch-item" id="ch-midas-wrap" hidden>
-      <small>Objective</small><span class="ch-val">Match the Midas tile</span>
+      <small data-i18n="CHALLENGE_OBJECTIVE">Doel</small><span class="ch-val" data-i18n="CHALLENGE_FIND_MIDAS">Verwijder de Midas-steen</span>
     </div>
     <div class="ch-item">
-      <small>Score</small><span class="ch-val" id="ch-score">0</span>
+      <small data-i18n="CHALLENGE_SCORE">Punten</small><span class="ch-val" id="ch-score">0</span>
     </div>
     <div class="ch-item ch-combo" id="ch-combo-wrap" hidden>
-      <small>Combo</small><span class="ch-val" id="ch-combo-val">x1</span>
+      <small data-i18n="CHALLENGE_COMBO">Combo</small><span class="ch-val" id="ch-combo-val">x1</span>
     </div>
   </div>
 
@@ -731,7 +769,7 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
     <div class="no-pairs-banner hidden" id="no-pairs-banner">
       <button type="button" class="shuffle-rescue-btn" id="btn-rescue-shuffle">
         <svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-        <span>No Moves &mdash; Shuffle</span>
+        <span data-i18n="RESCUE_BANNER">Geen zetten &mdash; Schudden</span>
         <span class="shuffle-badge" id="rescue-badge">3/3</span>
       </button>
     </div>
@@ -831,60 +869,60 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
             </g>
           </g>
         </svg>
-        <span class="start-label">Start Game</span>
+        <span class="start-label" data-i18n="MSG_START">Spel starten</span>
       </button>
     </div>
 
     <!-- Zen Floating Toolbar -->
-    <div class="zen-controls" role="toolbar" aria-label="Zen mode">
-      <button type="button" class="ctrl-btn" id="btn-zen-undo" title="Undo (U)">
+    <div class="zen-controls" role="toolbar" data-i18n-aria="ZEN_MODE" aria-label="Zen-modus">
+      <button type="button" class="ctrl-btn" id="btn-zen-undo" data-i18n-title="UNDO_SHORT_KEY" title="Ongedaan maken (U)">
         <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-zen-hint" title="Hint (T)">
+      <button type="button" class="ctrl-btn" id="btn-zen-hint" data-i18n-title="HINT_SHORT_KEY" title="Tip (T)">
         <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-zen-exit" title="Exit Zen Mode (Z)">
+      <button type="button" class="ctrl-btn" id="btn-zen-exit" data-i18n-title="EXIT_ZEN_MODE_TITLE" title="Zen-modus beëindigen (Z)">
         <svg viewBox="0 0 24 24"><path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>
-        <span>Exit Zen</span>
+        <span data-i18n="EXIT_ZEN_SHORT">Zen sluiten</span>
       </button>
     </div>
 
     <!-- Zoom Indicator Pill -->
     <div class="zoom-pill" id="zoom-pill">
       <span id="zoom-label">100%</span>
-      <button type="button" id="btn-zoom-reset">Reset</button>
+      <button type="button" id="btn-zoom-reset" data-i18n="RESET">Herstel</button>
     </div>
   </main>
 
   <!-- Bottom Controls -->
   <footer class="controls controls-bottom">
     <div class="ctrl">
-      <button type="button" class="ctrl-btn" id="btn-settings" title="Settings (S)">
+      <button type="button" class="ctrl-btn" id="btn-settings" data-i18n-title="SETTINGS_BTN_TITLE" title="Instellingen (S)">
         <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
-        <span class="label">Settings</span>
+        <span class="label" data-i18n="SETTINGS">Instellingen</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-sound" title="Sounds on/off">
+      <button type="button" class="ctrl-btn" id="btn-sound" data-i18n-title="AUDIO_SOUNDS" title="Geluid aan/uit">
         <svg id="icon-sound-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
         <svg id="icon-sound-off" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
-        <span class="label">Sound</span>
+        <span class="label" data-i18n="AUDIO">Geluid</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-info" title="Tiles Information (I)">
+      <button type="button" class="ctrl-btn" id="btn-info" data-i18n-title="TILES_BTN_TITLE" title="Steneninformatie (I)">
         <svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
-        <span class="label">Tiles</span>
+        <span class="label" data-i18n="TILES">Stenen</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-zen" title="Zen mode (Z)">
+      <button type="button" class="ctrl-btn" id="btn-zen" data-i18n-title="ZEN_BTN_TITLE" title="Zen-modus (Z)">
         <svg viewBox="0 0 24 24"><path d="M12 2C7 7 5 11.5 5 15a7 7 0 0 0 14 0c0-3.5-2-8-7-13zm0 17.5A4.5 4.5 0 0 1 7.5 15c0-2.1 1.1-5.1 4.5-8.9 3.4 3.8 4.5 6.8 4.5 8.9a4.5 4.5 0 0 1-4.5 4.5z"/></svg>
-        <span class="label">Zen</span>
+        <span class="label" data-i18n="ZEN_SHORT">Zen</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-fullscreen" title="Fullscreen">
+      <button type="button" class="ctrl-btn" id="btn-fullscreen" data-i18n-title="FULLSCREEN" title="Beeldvullend">
         <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
-        <span class="label">Fullscreen</span>
+        <span class="label" data-i18n="FULLSCREEN">Beeldvullend</span>
       </button>
     </div>
     <div class="stats-bar">
-      <span><small>Stones:</small><span class="val" id="stat-stones">0</span></span>
-      <span><small>Free:</small><span class="val" id="stat-free">0</span></span>
-      <span id="stat-clock-wrap"><small>Time:</small><span class="val" id="stat-clock">00:00</span></span>
+      <span><small data-i18n="STONES_COLON">Stenen:</small><span class="val" id="stat-stones">0</span></span>
+      <span><small data-i18n="FREE_COLON">Vrij:</small><span class="val" id="stat-free">0</span></span>
+      <span id="stat-clock-wrap"><small data-i18n="TIME_COLON">Tijd:</small><span class="val" id="stat-clock">00:00</span></span>
     </div>
   </footer>
 </div>
@@ -893,16 +931,16 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
 <div class="modal-backdrop hidden" id="modal-newgame" role="dialog" aria-modal="true" aria-labelledby="newgame-title">
   <div class="modal-card">
     <div class="modal-header">
-      <h2 class="modal-title" id="newgame-title">Select Board</h2>
-      <button type="button" class="close-btn" data-close="modal-newgame" aria-label="Close">&times;</button>
+      <h2 class="modal-title" id="newgame-title" data-i18n="SELECT_LAYOUT">Kies een spelbord</h2>
+      <button type="button" class="close-btn" data-close="modal-newgame" data-i18n-aria="CLOSE" aria-label="Sluiten">&times;</button>
     </div>
     <div class="tabs" id="newgame-tabs">
-      <button type="button" class="tab-btn active" data-ng-tab="layouts">Select Board</button>
-      <button type="button" class="tab-btn" data-ng-tab="daily">Daily Challenge <span class="dot-badge" id="daily-tab-dot" hidden></span></button>
+      <button type="button" class="tab-btn active" data-ng-tab="layouts" data-i18n="SELECT_LAYOUT">Kies een spelbord</button>
+      <button type="button" class="tab-btn" data-ng-tab="daily"><span data-i18n="DAILY_CHALLENGE">Dagelijkse uitdaging</span> <span class="dot-badge" id="daily-tab-dot" hidden></span></button>
     </div>
     <div class="modal-body" id="ng-panel-layouts">
       <div class="layout-search-row">
-        <input type="search" class="ui-input" id="layout-search" placeholder="Filter 84 layouts by name..." style="flex:1;min-width:190px">
+        <input type="search" class="ui-input" id="layout-search" data-i18n-placeholder="SEARCH_LAYOUTS_PH" placeholder="Filter 84 borden op naam..." style="flex:1;min-width:190px">
       </div>
       <div class="chip-bar" id="layout-chips"></div>
       <div id="layouts-container"></div>
@@ -910,21 +948,21 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
     <div class="modal-body" id="ng-panel-daily" style="display:none"></div>
     <div class="choose-footer" id="ng-footer-layouts">
       <div class="choose-controls">
-        <label class="field-inline">Fill Algorithm
+        <label class="field-inline"><span data-i18n="MODE">Legwijze</span>
           <select class="ui-select" id="sel-build-mode">
-            <option value="MODE_SOLVABLE">Solvable (Guaranteed)</option>
-            <option value="MODE_RANDOM">Random</option>
+            <option value="MODE_SOLVABLE" data-i18n="MODE_SOLVABLE_OPT">Oplosbaar (Gegarandeerd)</option>
+            <option value="MODE_RANDOM" data-i18n="MODE_RANDOM">Willekeurig</option>
           </select>
         </label>
-        <label class="field-inline">Mode
+        <label class="field-inline"><span data-i18n="GAME_MODE">Modus</span>
           <select class="ui-select" id="sel-game-mode">
-            <option value="GAME_MODE_EASY">Easy (Helpers + Highlights)</option>
-            <option value="GAME_MODE_STANDARD">Standard (Hint + Undo)</option>
-            <option value="GAME_MODE_EXPERT">Expert (No Helpers)</option>
+            <option value="GAME_MODE_EASY" data-i18n="GAME_MODE_EASY_OPT">Eenvoudig (Hulp + Markering)</option>
+            <option value="GAME_MODE_STANDARD" data-i18n="GAME_MODE_STANDARD_OPT">Standaard (Tip + Ongedaan)</option>
+            <option value="GAME_MODE_EXPERT" data-i18n="GAME_MODE_EXPERT_OPT">Deskundige (Zonder hulp)</option>
           </select>
         </label>
       </div>
-      <button type="button" class="ui-btn primary" id="btn-play-random">Play Random Board</button>
+      <button type="button" class="ui-btn primary" id="btn-play-random" data-i18n="START_RANDOM">Speel willekeurig bord</button>
     </div>
   </div>
 </div>
@@ -933,15 +971,15 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
 <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
   <div class="modal-card size-medium">
     <div class="modal-header">
-      <h2 class="modal-title" id="settings-title">Settings</h2>
-      <button type="button" class="close-btn" data-close="modal-settings" aria-label="Close">&times;</button>
+      <h2 class="modal-title" id="settings-title" data-i18n="SETTINGS">Instellingen</h2>
+      <button type="button" class="close-btn" data-close="modal-settings" data-i18n-aria="CLOSE" aria-label="Sluiten">&times;</button>
     </div>
     <div class="tabs" id="settings-tabs">
-      <button type="button" class="tab-btn active" data-set-tab="tiles">Tiles</button>
-      <button type="button" class="tab-btn" data-set-tab="theme">Theme</button>
-      <button type="button" class="tab-btn" data-set-tab="bg">Background</button>
-      <button type="button" class="tab-btn" data-set-tab="ui">UI &amp; Audio</button>
-      <button type="button" class="tab-btn" data-set-tab="stats">Stats</button>
+      <button type="button" class="tab-btn active" data-set-tab="tiles" data-i18n="TILES">Stenen</button>
+      <button type="button" class="tab-btn" data-set-tab="theme" data-i18n="TAB_THEME">Thema</button>
+      <button type="button" class="tab-btn" data-set-tab="bg" data-i18n="BACKGROUND">Achtergrond</button>
+      <button type="button" class="tab-btn" data-set-tab="ui" data-i18n="TAB_UI_AUDIO">Interface &amp; Geluid</button>
+      <button type="button" class="tab-btn" data-set-tab="stats" data-i18n="STATS">Statistieken</button>
     </div>
     <div class="modal-body" id="settings-body"></div>
   </div>
@@ -951,8 +989,8 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
 <div class="modal-backdrop hidden" id="modal-info" role="dialog" aria-modal="true" aria-labelledby="info-title">
   <div class="modal-card">
     <div class="modal-header">
-      <h2 class="modal-title" id="info-title">Tiles Information</h2>
-      <button type="button" class="close-btn" data-close="modal-info" aria-label="Close">&times;</button>
+      <h2 class="modal-title" id="info-title" data-i18n="TILES_INFO_TITLE">Stenenoverzicht</h2>
+      <button type="button" class="close-btn" data-close="modal-info" data-i18n-aria="CLOSE" aria-label="Sluiten">&times;</button>
     </div>
     <div class="modal-body" id="tiles-info-body"></div>
   </div>
@@ -962,8 +1000,8 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
 <div class="modal-backdrop hidden" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title">
   <div class="modal-card size-medium">
     <div class="modal-header">
-      <h2 class="modal-title" id="help-title">Mah - How to Play</h2>
-      <button type="button" class="close-btn" data-close="modal-help" aria-label="Close">&times;</button>
+      <h2 class="modal-title" id="help-title" data-i18n="HELP_MODAL_TITLE">Mah - Hoe te spelen</h2>
+      <button type="button" class="close-btn" data-close="modal-help" data-i18n-aria="CLOSE" aria-label="Sluiten">&times;</button>
     </div>
     <div class="modal-body" id="help-body"></div>
   </div>
@@ -973,8 +1011,8 @@ g[data-mark="target"] .mark-tint-fill { fill: url(#mah-target-glow); opacity: .9
 <div class="modal-backdrop hidden" id="modal-tutorial" role="dialog" aria-modal="true" aria-labelledby="tut-title">
   <div class="modal-card size-small">
     <div class="modal-header">
-      <h2 class="modal-title" id="tut-title">Interactive Tutorial</h2>
-      <button type="button" class="close-btn" data-close="modal-tutorial" aria-label="Close">&times;</button>
+      <h2 class="modal-title" id="tut-title" data-i18n="TUTORIAL_MODAL_TITLE">Interactieve uitleg</h2>
+      <button type="button" class="close-btn" data-close="modal-tutorial" data-i18n-aria="CLOSE" aria-label="Sluiten">&times;</button>
     </div>
     <div class="modal-body" id="tut-body"></div>
   </div>
@@ -1008,51 +1046,441 @@ const GAME_MODE_CHALLENGE = 'GAME_MODE_CHALLENGE';
 const MODE_SOLVABLE = 'MODE_SOLVABLE';
 const MODE_RANDOM = 'MODE_RANDOM';
 
+const I18N = {
+  nl: {
+    APP_TITLE: 'Mah - Mahjong Solitaire',
+    HELP_BTN_TITLE: 'Hulp & Uitleg (H)',
+    DAILY_SHORT: 'Dagelijks',
+    DAILY_BTN_TITLE: 'Dagelijkse uitdaging (D)',
+    LANG_TOGGLE_TITLE: 'Taal wisselen: Nederlands / English (L)',
+    LANG_TOGGLE_ARIA: 'Taal wisselen tussen Nederlands en Engels',
+    LANGUAGE_SECTION: 'Taal',
+    LANG_LABEL: 'Interfacetaal',
+    LANG_DESC: 'Kies tussen Nederlands (standaard) en Engels',
+    LANG_NL: 'Nederlands',
+    LANG_EN: 'English',
+    PAUSE: 'Pauze',
+    PAUSE_LONG: 'Onderbreken / Hervatten (P / Spatie)',
+    SHUFFLE: 'Schudden',
+    SHUFFLE_LONG: 'Stenen schudden (M)',
+    UNDO_SHORT: 'Ongedaan',
+    UNDO_LONG: 'Vorige zet ongedaan maken (U)',
+    UNDO_SHORT_KEY: 'Ongedaan maken (U)',
+    HINT: 'Tip',
+    HINT_LONG: 'Tip tonen (T)',
+    HINT_SHORT_KEY: 'Tip (T)',
+    RESTART: 'Nieuw spel',
+    RESTART_LONG: 'Nieuw spel / Bord kiezen (N)',
+    ZEN_MODE: 'Zen-modus',
+    EXIT_ZEN_MODE_TITLE: 'Zen-modus beëindigen (Z)',
+    EXIT_ZEN_SHORT: 'Zen sluiten',
+    ZEN_SHORT: 'Zen',
+    ZEN_BTN_TITLE: 'Zen-modus (Z)',
+    RESET: 'Herstel',
+    SETTINGS: 'Instellingen',
+    SETTINGS_BTN_TITLE: 'Instellingen (S)',
+    AUDIO: 'Geluid',
+    AUDIO_SOUNDS: 'Geluid aan/uit',
+    TILES: 'Stenen',
+    TILES_BTN_TITLE: 'Steneninformatie (I)',
+    FULLSCREEN: 'Beeldvullend',
+    STONES_COLON: 'Stenen:',
+    FREE_COLON: 'Vrij:',
+    TIME_COLON: 'Tijd:',
+    MSG_START: 'Spel starten',
+    RESCUE_BANNER: 'Geen zetten — Schudden',
+    CLOSE: 'Sluiten',
+    CHALLENGE_TIME_LEFT: 'Resterende tijd',
+    CHALLENGE_MATCHES: 'Paren',
+    CHALLENGE_TARGET: 'Streefwaarde',
+    CHALLENGE_OBJECTIVE: 'Doel',
+    CHALLENGE_FIND_MIDAS: 'Verwijder de Midas-steen',
+    CHALLENGE_SCORE: 'Punten',
+    CHALLENGE_COMBO: 'Combo',
+    CH_1_NAME: 'Midas-paar',
+    CH_1_DESC: 'Vind de goud gemarkeerde steen en verwijder zijn paar. Hints en ongedaan maken zijn toegestaan.',
+    CH_2_NAME: 'Vonksteen',
+    CH_2_DESC: 'Maak het bord leeg voordat de tijd om is. Een vonksteen geeft +20 s en markeert een nieuwe.',
+    CH_3_NAME: 'Parenrace',
+    CH_3_DESC: 'Maak 30 paren binnen 3:00. Het bord hoeft niet helemaal leeg.',
+    CH_4_NAME: 'Jacht op fortuin',
+    CH_4_DESC: 'Haal 5.000 punten binnen 4:00. Snelle paren binnen 5 s bouwen een combovermenigvuldiger op!',
+    CH_5_NAME: 'Lopend zand',
+    CH_5_DESC: 'Je begint met 45 s. Elk paar geeft +5 s (+1 s bij combo) tot maximaal 60 s. Maak het bord leeg!',
+    CH_6_NAME: 'De Zuivering',
+    CH_6_DESC: 'Verwijder alle groen gemarkeerde stenen van de gekozen soort voordat de tijd om is.',
+    CH_7_NAME: 'Verduistering',
+    CH_7_DESC: 'Alleen vrije stenen tonen hun beeld; bedekte stenen blijven omgedraaid. Hints mogen, ongedaan niet.',
+    SUIT_1: 'Cirkels',
+    SUIT_2: 'Bamboe',
+    SUIT_3: 'Symbolen',
+    SUIT_4: 'Eretekens',
+    SUIT_5: 'Bonus',
+    SELECT_LAYOUT: 'Kies een spelbord',
+    DAILY_CHALLENGE: 'Dagelijkse uitdaging',
+    SEARCH_LAYOUTS_PH: 'Filter 84 borden op naam...',
+    MODE: 'Legwijze',
+    MODE_SOLVABLE_OPT: 'Oplosbaar (Gegarandeerd)',
+    MODE_RANDOM: 'Willekeurig',
+    GAME_MODE: 'Modus',
+    GAME_MODE_EASY_OPT: 'Eenvoudig (Hulp + Markering)',
+    GAME_MODE_STANDARD_OPT: 'Standaard (Tip + Ongedaan)',
+    GAME_MODE_EXPERT_OPT: 'Deskundige (Zonder hulp)',
+    START_RANDOM: 'Speel willekeurig bord',
+    CAT_ALL: 'Alles',
+    CAT_RANDOM: 'Willekeurig',
+    CAT_DAILY: 'Dagelijks',
+    CAT_ANIMALS: 'Dieren',
+    CAT_ARCHITECTURE: 'Architectuur',
+    CAT_PLANTS: 'Planten',
+    CAT_SHAPES: 'Vormen',
+    CAT_SYMBOLS: 'Symbolen',
+    CAT_CLASSIC: 'Klassiek',
+    BOARD_GENERATOR: 'Bordsamensteller',
+    SEEDED_144: '(Met zaad, 144 stenen)',
+    MIRROR_V: 'Spiegel V',
+    MIRROR_H: 'Spiegel H',
+    OPT_RANDOM: 'Willekeurig',
+    OPT_YES: 'Ja',
+    OPT_NO: 'Nee',
+    GEN_NEW_SEEDS: 'Nieuwe zaden genereren',
+    PLAY_BTN: 'Speel',
+    TILES_UNIT: 'stenen',
+    RANDOM_BOARD_NAME: 'Willekeurig ({{seed}})',
+    GENERATED_BOARD: 'Gegenereerd bord',
+    TIME_LIMIT: 'Tijdslimiet',
+    TIME_BUDGET: 'Tijdsbudget',
+    TODAY_TRIES: 'Vandaag ({{count}} pogingen)',
+    DAILY_COMPLETED: 'Voltooid',
+    DAILY_ATTEMPTED: 'Geprobeerd',
+    DAILY_REPLAY: 'Opnieuw spelen',
+    DAILY_PLAY: 'Uitdaging spelen',
+    STATS: 'Statistieken',
+    DAILY_STREAK: 'Huidige reeks',
+    DAILY_STREAK_BEST: 'Beste reeks',
+    DAILY_WON_PLAYED: 'Gewonnen / gespeeld',
+    WEEKDAYS: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'],
+    CHALLENGE_MODES_BEST: 'Uitdagingen & Beste scores',
+    PTS_UNIT: 'ptn',
+    PRACTICE_CTA: 'Oefenen →',
+    PRACTICE_TITLE: 'Klik om {{name}} te oefenen',
+    TAB_THEME: 'Thema',
+    BACKGROUND: 'Achtergrond',
+    TAB_UI_AUDIO: 'Interface & Geluid',
+    TILESET_ART: 'Steendecoraties',
+    TILE_STYLE_PREVIEW: 'Steenstijl & Voorbeeld',
+    TILES_3D: '3D-stenen',
+    TILES_SHADOWS: 'Schaduwen',
+    HIGHER_CONTRAST: 'Hoger contrast',
+    TILES_DARK: 'Donkere stenen',
+    BOARD_COLOR_THEMES: 'Kleurenthema’s (14 thema’s)',
+    BACKGROUNDS_HEAD: 'Achtergronden',
+    PATTERNS_HEAD: 'Geometrische patronen',
+    UI_ANIMATIONS_HEAD: 'Interface & Animaties',
+    SHOW_CLOCK: 'Toon speltimer',
+    SHOW_DAILY_CHALLENGE: 'Toon dagelijkse uitdaging',
+    ROTATE_BOARD: 'Bord draaien in portretmodus',
+    ZOOM_BOARD: 'Bord zoomen en verplaatsen',
+    VICTORY_CONFETTI: 'Overwinningsconfetti',
+    BOARD_ANIMATIONS: 'Bordanimaties',
+    HINT_ANIMATIONS: 'Hintanimaties',
+    DAILY_ANIMATIONS: 'Uitdagingsanimaties',
+    BEST_TIMES_STATS: 'Records & Statistieken',
+    BEST_TIMES_CLEAR: 'Records wissen',
+    TH_LAYOUT: 'Bord',
+    STATS_WIN: 'Gewonnen',
+    STATS_LOSE: 'Verloren',
+    TH_BEST_TIME: 'Record',
+    STATS_EMPTY: 'Nog geen spellen afgerond.',
+    TILES_INFO_TITLE: 'Stenenoverzicht',
+    HELP_MODAL_TITLE: 'Mah - Hoe te spelen',
+    TUTORIAL_MODAL_TITLE: 'Interactieve uitleg',
+    HELP_INTRO_HTML: 'Combineer identieke <strong>vrije</strong> paren totdat het bord leeg is. Elke twee Bloemen passen bij elkaar, en elke twee Seizoenen passen bij elkaar.',
+    PLAY_TUTORIAL_BTN: 'Interactieve uitleg starten',
+    HOW_OPEN_TITLE: 'Wanneer is een steen vrij?',
+    HOW_OPEN_DESC: 'Een steen is vrij als er geen andere steen bovenop ligt en minstens de linker- of rechterzijde vrij is.',
+    SHORTCUTS: 'Sneltoetsen',
+    TUT_STEP_COUNTER: 'Stap {{current}} van {{total}}',
+    TUT_SKIP: 'Uitleg overslaan',
+    TUT_NEXT: 'Volgende stap',
+    TUT_START_PLAYING: 'Begin met spelen!',
+    TUT_FEEDBACK_BLOCKED: 'Deze steen is geblokkeerd! Verwijder eerst een bovenliggende of zijsteen.',
+    TUT_FEEDBACK_MATCH: 'Mooi paar!',
+    WELCOME_TITLE: 'Welkom bij Mah!',
+    WELCOME_DESC: 'Nieuw hier? Volg een korte interactieve uitleg van 5 stappen om het matchen te leren, of sla over en kies direct een spelbord.',
+    WELCOME_B1: 'Leer door te spelen — snelle praktische stappen',
+    WELCOME_B2: 'Behandelt geblokkeerde stenen, ingeklemde stenen & Bloemen/Seizoenen',
+    WELCOME_B3: 'Sla op elk moment over en speel 84 borden of Dagelijkse uitdagingen',
+    WELCOME_START: 'Uitleg starten',
+    MSG_CONTINUE_SAVE: 'Opgeslagen spel voortzetten',
+    MSG_GAME_PAUSED: 'Spel onderbroken',
+    MSG_RESUME_HINT: 'Klik op Doorgaan om verder te spelen.',
+    MSG_CONTINUE: 'Doorgaan',
+    MSG_NEW_GAME: 'Nieuw spel',
+    MSG_TIME_LABEL: 'Tijd:',
+    MSG_SCORE_LABEL: 'Punten:',
+    MSG_NEW_BEST_BADGE: '(Nieuw record!)',
+    MSG_SHUFFLE_CONT: 'Schudden & Doorgaan',
+    MSG_PLAY_AGAIN_BOARD: 'Opnieuw spelen / Bord kiezen',
+    MSG_CHALLENGE_WON: 'Uitdaging volbracht!',
+    MSG_BEST_TIME: 'Gefeliciteerd, nieuw record!',
+    MSG_GOOD: 'Goed gedaan!',
+    MSG_TIME_UP: 'De tijd is om!',
+    MSG_CHALLENGE_LOST: 'Uitdaging mislukt',
+    MSG_FAIL: 'Geen overeenkomende zetten meer',
+    ANNOUNCE_CHALLENGE_STARTED: 'Uitdaging {{name}} gestart.',
+    ANNOUNCE_BOARD_STARTED: '{{name}} gestart.',
+    ANNOUNCE_MATCHED_N: 'Gevonden. Nog {{count}} stenen over.'
+  },
+  en: {
+    APP_TITLE: 'Mah - Mahjong Solitaire',
+    HELP_BTN_TITLE: 'Help & Tutorial (H)',
+    DAILY_SHORT: 'Daily',
+    DAILY_BTN_TITLE: 'Daily Challenge (D)',
+    LANG_TOGGLE_TITLE: 'Switch language: Dutch / English (L)',
+    LANG_TOGGLE_ARIA: 'Switch language between Dutch and English',
+    LANGUAGE_SECTION: 'Language',
+    LANG_LABEL: 'Interface Language',
+    LANG_DESC: 'Switch between Dutch (default) and English',
+    LANG_NL: 'Nederlands',
+    LANG_EN: 'English',
+    PAUSE: 'Pause',
+    PAUSE_LONG: 'Pause / Continue (P / Space)',
+    SHUFFLE: 'Shuffle',
+    SHUFFLE_LONG: 'Shuffle tiles (M)',
+    UNDO_SHORT: 'Undo',
+    UNDO_LONG: 'Undo last match (U)',
+    UNDO_SHORT_KEY: 'Undo (U)',
+    HINT: 'Hint',
+    HINT_LONG: 'Show hint (T)',
+    HINT_SHORT_KEY: 'Hint (T)',
+    RESTART: 'New Game',
+    RESTART_LONG: 'New Game / Select Board (N)',
+    ZEN_MODE: 'Zen mode',
+    EXIT_ZEN_MODE_TITLE: 'Exit Zen Mode (Z)',
+    EXIT_ZEN_SHORT: 'Exit Zen',
+    ZEN_SHORT: 'Zen',
+    ZEN_BTN_TITLE: 'Zen mode (Z)',
+    RESET: 'Reset',
+    SETTINGS: 'Settings',
+    SETTINGS_BTN_TITLE: 'Settings (S)',
+    AUDIO: 'Sound',
+    AUDIO_SOUNDS: 'Sounds on/off',
+    TILES: 'Tiles',
+    TILES_BTN_TITLE: 'Tiles Information (I)',
+    FULLSCREEN: 'Fullscreen',
+    STONES_COLON: 'Stones:',
+    FREE_COLON: 'Free:',
+    TIME_COLON: 'Time:',
+    MSG_START: 'Start Game',
+    RESCUE_BANNER: 'No Moves — Shuffle',
+    CLOSE: 'Close',
+    CHALLENGE_TIME_LEFT: 'Time left',
+    CHALLENGE_MATCHES: 'Matches',
+    CHALLENGE_TARGET: 'Target',
+    CHALLENGE_OBJECTIVE: 'Objective',
+    CHALLENGE_FIND_MIDAS: 'Match the Midas tile',
+    CHALLENGE_SCORE: 'Score',
+    CHALLENGE_COMBO: 'Combo',
+    CH_1_NAME: 'Midas Match',
+    CH_1_DESC: 'Find and match the gold-marked tile. Hints and undo are allowed.',
+    CH_2_NAME: 'Sparkstone',
+    CH_2_DESC: 'Clear the board before time runs out. Matching the sparkstone adds 20s and marks a new one.',
+    CH_3_NAME: 'Match Rush',
+    CH_3_DESC: 'Make 30 matches in 3:00. The board does not have to be cleared.',
+    CH_4_NAME: 'Fortune Hunt',
+    CH_4_DESC: 'Reach 5,000 points in 4:00. Fast matches within 5s build a combo multiplier!',
+    CH_5_NAME: 'Running Sand',
+    CH_5_DESC: 'You start with 45s. Every match adds +5s (+1s with combo) up to 60s max. Clear the board!',
+    CH_6_NAME: 'The Purge',
+    CH_6_DESC: 'Remove every tile of the marked green suit before time runs out.',
+    CH_7_NAME: 'Blackout',
+    CH_7_DESC: 'Only free tiles show their face; covered tiles stay blank. Hints allowed, undo disabled.',
+    SUIT_1: 'Circles',
+    SUIT_2: 'Bamboo',
+    SUIT_3: 'Characters',
+    SUIT_4: 'Honors',
+    SUIT_5: 'Bonus',
+    SELECT_LAYOUT: 'Select Board',
+    DAILY_CHALLENGE: 'Daily Challenge',
+    SEARCH_LAYOUTS_PH: 'Filter 84 layouts by name...',
+    MODE: 'Fill Algorithm',
+    MODE_SOLVABLE_OPT: 'Solvable (Guaranteed)',
+    MODE_RANDOM: 'Random',
+    GAME_MODE: 'Mode',
+    GAME_MODE_EASY_OPT: 'Easy (Helpers + Highlights)',
+    GAME_MODE_STANDARD_OPT: 'Standard (Hint + Undo)',
+    GAME_MODE_EXPERT_OPT: 'Expert (No Helpers)',
+    START_RANDOM: 'Play Random Board',
+    CAT_ALL: 'All',
+    CAT_RANDOM: 'Random',
+    CAT_DAILY: 'Daily',
+    CAT_ANIMALS: 'Animals',
+    CAT_ARCHITECTURE: 'Architecture',
+    CAT_PLANTS: 'Plants',
+    CAT_SHAPES: 'Shapes',
+    CAT_SYMBOLS: 'Symbols',
+    CAT_CLASSIC: 'Classic',
+    BOARD_GENERATOR: 'Random Board Generator',
+    SEEDED_144: '(Seeded 144 tiles)',
+    MIRROR_V: 'Mirror V',
+    MIRROR_H: 'Mirror H',
+    OPT_RANDOM: 'Random',
+    OPT_YES: 'Yes',
+    OPT_NO: 'No',
+    GEN_NEW_SEEDS: 'Generate New Seeds',
+    PLAY_BTN: 'Play',
+    TILES_UNIT: 'tiles',
+    RANDOM_BOARD_NAME: 'Random ({{seed}})',
+    GENERATED_BOARD: 'Generated Board',
+    TIME_LIMIT: 'Time Limit',
+    TIME_BUDGET: 'Time Budget',
+    TODAY_TRIES: 'Today ({{count}} tries)',
+    DAILY_COMPLETED: 'Completed',
+    DAILY_ATTEMPTED: 'Attempted',
+    DAILY_REPLAY: 'Play Again',
+    DAILY_PLAY: 'Play Daily Challenge',
+    STATS: 'Stats',
+    DAILY_STREAK: 'Current Streak',
+    DAILY_STREAK_BEST: 'Best Streak',
+    DAILY_WON_PLAYED: 'Won / Played',
+    WEEKDAYS: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+    CHALLENGE_MODES_BEST: 'Challenge Modes & Best Scores',
+    PTS_UNIT: 'pts',
+    PRACTICE_CTA: 'Practice →',
+    PRACTICE_TITLE: 'Click to practice {{name}}',
+    TAB_THEME: 'Theme',
+    BACKGROUND: 'Background',
+    TAB_UI_AUDIO: 'UI & Audio',
+    TILESET_ART: 'Tileset Art',
+    TILE_STYLE_PREVIEW: 'Tile Style & Live Preview',
+    TILES_3D: '3D Tiles',
+    TILES_SHADOWS: 'Drop Shadows',
+    HIGHER_CONTRAST: 'Higher Contrast',
+    TILES_DARK: 'Dark Tiles',
+    BOARD_COLOR_THEMES: 'Board Color Theme (14 Themes)',
+    BACKGROUNDS_HEAD: 'Background',
+    PATTERNS_HEAD: 'Geometric Patterns',
+    UI_ANIMATIONS_HEAD: 'Interface & Animations',
+    SHOW_CLOCK: 'Show game timer',
+    SHOW_DAILY_CHALLENGE: 'Show daily challenge',
+    ROTATE_BOARD: 'Rotate board in portrait',
+    ZOOM_BOARD: 'Zoom and move board',
+    VICTORY_CONFETTI: 'Victory confetti',
+    BOARD_ANIMATIONS: 'Board animations',
+    HINT_ANIMATIONS: 'Hint animations',
+    DAILY_ANIMATIONS: 'Challenge animations',
+    BEST_TIMES_STATS: 'Best Times & Statistics',
+    BEST_TIMES_CLEAR: 'Clear Best Times',
+    TH_LAYOUT: 'Layout',
+    STATS_WIN: 'Won',
+    STATS_LOSE: 'Lost',
+    TH_BEST_TIME: 'Best Time',
+    STATS_EMPTY: 'No games finished yet.',
+    TILES_INFO_TITLE: 'Tiles Information',
+    HELP_MODAL_TITLE: 'Mah - How to Play',
+    TUTORIAL_MODAL_TITLE: 'Interactive Tutorial',
+    HELP_INTRO_HTML: 'Match identical <strong>open</strong> pairs until the board is cleared. Any two Flowers match each other, and any two Seasons match each other.',
+    PLAY_TUTORIAL_BTN: 'Play Interactive Tutorial',
+    HOW_OPEN_TITLE: 'When is a tile open?',
+    HOW_OPEN_DESC: 'A tile is open if no tile sits on top of it and at least its left or right side is free.',
+    SHORTCUTS: 'Keyboard Shortcuts',
+    TUT_STEP_COUNTER: 'Step {{current}} of {{total}}',
+    TUT_SKIP: 'Skip Tutorial',
+    TUT_NEXT: 'Next Step',
+    TUT_START_PLAYING: 'Start Playing!',
+    TUT_FEEDBACK_BLOCKED: 'That tile is blocked! Remove top or side tiles first.',
+    TUT_FEEDBACK_MATCH: 'Nice match!',
+    WELCOME_TITLE: 'Welcome to Mah!',
+    WELCOME_DESC: 'New here? Jump into a short 5-step interactive tutorial to learn tile matching, or skip straight to choosing a board.',
+    WELCOME_B1: 'Learn by playing — quick hands-on steps',
+    WELCOME_B2: 'Covers blocked tiles, squeezed tiles & Flowers/Seasons',
+    WELCOME_B3: 'Skip anytime and jump into 84 layouts or Daily Challenges',
+    WELCOME_START: 'Start Tutorial',
+    MSG_CONTINUE_SAVE: 'Continue Saved Game',
+    MSG_GAME_PAUSED: 'Game Paused',
+    MSG_RESUME_HINT: 'Click Continue to resume playing.',
+    MSG_CONTINUE: 'Continue',
+    MSG_NEW_GAME: 'New Game',
+    MSG_TIME_LABEL: 'Time:',
+    MSG_SCORE_LABEL: 'Score:',
+    MSG_NEW_BEST_BADGE: '(New Best!)',
+    MSG_SHUFFLE_CONT: 'Shuffle & Continue',
+    MSG_PLAY_AGAIN_BOARD: 'Play Again / Select Board',
+    MSG_CHALLENGE_WON: 'Challenge Complete!',
+    MSG_BEST_TIME: 'Congratulations, New Best Time!',
+    MSG_GOOD: 'Well Done!',
+    MSG_TIME_UP: 'Time Is Up!',
+    MSG_CHALLENGE_LOST: 'Challenge Failed',
+    MSG_FAIL: 'No More Matching Tiles',
+    ANNOUNCE_CHALLENGE_STARTED: '{{name}} challenge started.',
+    ANNOUNCE_BOARD_STARTED: 'Started {{name}}.',
+    ANNOUNCE_MATCHED_N: 'Matched. {{count}} tiles remaining.'
+  }
+};
+function curLang() { return settings?.lang === 'en' ? 'en' : 'nl'; }
+function isNL() { return curLang() !== 'en'; }
+function t(key, vars) {
+  const dict = I18N[curLang()] || I18N.nl;
+  let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] !== undefined ? I18N.en[key] : key);
+  if (vars && typeof str === 'string') {
+    for (const [k, v] of Object.entries(vars)) str = str.replaceAll('{{' + k + '}}', String(v));
+  }
+  return str;
+}
+
 const THEMES = [
-  { id: 'dkgreen',   name: 'Forest Green',     colors: ['#4d6673', '#2a3b46', '#405765', '#1e2e36', '#19262e'] },
-  { id: 'ltgreen',   name: 'Sage Green',       colors: ['#5a7b8b', '#446471', '#1e2d35', '#0f1e25', '#4686a5'] },
-  { id: 'ltblue',    name: 'Sky Blue',         colors: ['#7480b0', '#4b527c', '#2a2e4b', '#232742', '#34385a'] },
-  { id: 'ice',       name: 'Ice Blue',         colors: ['#4f8fb6', '#9fd0e9', '#6aa7ca', '#8bc3dd', '#b3e5fc'] },
-  { id: 'dkblue',    name: 'Navy Blue',        colors: ['#2f49a3', '#0d2165', '#233694', '#2f44ad', '#001552'] },
-  { id: 'ocean',     name: 'Ocean Blue',       colors: ['#3b80ad', '#1d547a', '#31749f', '#134a6f', '#0a3d62'] },
-  { id: 'cyberpunk', name: 'Cyberpunk Purple', colors: ['#6a4a6a', '#3e193e', '#5e3a5e', '#6c496c', '#320032'] },
-  { id: 'desert',    name: 'Desert Brown',     colors: ['#a4863f', '#b8924d', '#a8843e', '#e3c68e', '#c9a961'] },
-  { id: 'brown',     name: 'Mahogany Brown',   colors: ['#d15a5a', '#c34a4a', '#8c2323', '#7a1f1f', '#a52a2a'] },
-  { id: 'medieval',  name: 'Medieval Gold',    colors: ['#8a623e', '#5a3b23', '#7b5534', '#2f1c10', '#3d2817'] },
-  { id: 'lava',      name: 'Lava Red',         colors: ['#a85b56', '#7a332e', '#9a4f4a', '#46201c', '#5d1f1a'] },
-  { id: 'space',     name: 'Space Black',      colors: ['#435c7d', '#1f3046', '#38506d', '#162539', '#0d1b2a'] },
-  { id: 'black',     name: 'Onyx Black',       colors: ['#5c5c5c', '#2a2a2a', '#4a4a4a', '#5a5a5a', '#000000'] },
-  { id: 'white',     name: 'Pearl White',      colors: ['#9e9e9e', '#d0d0d0', '#b5b5b5', '#a8a8a8', '#ffffff'] }
+  { id: 'dkgreen',   nl: 'Bos Groen',        en: 'Forest Green',     colors: ['#4d6673', '#2a3b46', '#405765', '#1e2e36', '#19262e'] },
+  { id: 'ltgreen',   nl: 'Salie Groen',      en: 'Sage Green',       colors: ['#5a7b8b', '#446471', '#1e2d35', '#0f1e25', '#4686a5'] },
+  { id: 'ltblue',    nl: 'Hemel Blauw',      en: 'Sky Blue',         colors: ['#7480b0', '#4b527c', '#2a2e4b', '#232742', '#34385a'] },
+  { id: 'ice',       nl: 'IJs Blauw',        en: 'Ice Blue',         colors: ['#4f8fb6', '#9fd0e9', '#6aa7ca', '#8bc3dd', '#b3e5fc'] },
+  { id: 'dkblue',    nl: 'Marine Blauw',     en: 'Navy Blue',        colors: ['#2f49a3', '#0d2165', '#233694', '#2f44ad', '#001552'] },
+  { id: 'ocean',     nl: 'Oceaan Blauw',     en: 'Ocean Blue',       colors: ['#3b80ad', '#1d547a', '#31749f', '#134a6f', '#0a3d62'] },
+  { id: 'cyberpunk', nl: 'Cyberpunk Paars',  en: 'Cyberpunk Purple', colors: ['#6a4a6a', '#3e193e', '#5e3a5e', '#6c496c', '#320032'] },
+  { id: 'desert',    nl: 'Woestijn Zand',    en: 'Desert Brown',     colors: ['#a4863f', '#b8924d', '#a8843e', '#e3c68e', '#c9a961'] },
+  { id: 'brown',     nl: 'Mahoniehout Bruin',en: 'Mahogany Brown',   colors: ['#d15a5a', '#c34a4a', '#8c2323', '#7a1f1f', '#a52a2a'] },
+  { id: 'medieval',  nl: 'Middeleeuws Goud', en: 'Medieval Gold',    colors: ['#8a623e', '#5a3b23', '#7b5534', '#2f1c10', '#3d2817'] },
+  { id: 'lava',      nl: 'Lava Rood',        en: 'Lava Red',         colors: ['#a85b56', '#7a332e', '#9a4f4a', '#46201c', '#5d1f1a'] },
+  { id: 'space',     nl: 'Ruimte Zwart',     en: 'Space Black',      colors: ['#435c7d', '#1f3046', '#38506d', '#162539', '#0d1b2a'] },
+  { id: 'black',     nl: 'Onyx Zwart',       en: 'Onyx Black',       colors: ['#5c5c5c', '#2a2a2a', '#4a4a4a', '#5a5a5a', '#000000'] },
+  { id: 'white',     nl: 'Parel Wit',        en: 'Pearl White',      colors: ['#9e9e9e', '#d0d0d0', '#b5b5b5', '#a8a8a8', '#ffffff'] }
 ];
 
 const TILESETS = [
-  { id: 'modern',  name: 'Modern' },
-  { id: 'classic', name: 'Classic' },
-  { id: 'unicode', name: 'Minimal' },
-  { id: 'cyber',   name: 'Cyber Neon' },
-  { id: 'jade',    name: 'Imperial Jade' }
+  { id: 'modern',  nl: 'Modern',         en: 'Modern' },
+  { id: 'classic', nl: 'Klassiek',       en: 'Classic' },
+  { id: 'unicode', nl: 'Minimaal',       en: 'Minimal' },
+  { id: 'cyber',   nl: 'Cyber Neon',     en: 'Cyber Neon' },
+  { id: 'jade',    nl: 'Keizerlijk Jade',en: 'Imperial Jade' }
 ];
 
 const BACKGROUNDS = [
-  { id: '',        name: 'None' },
-  { id: 'bamboo',  name: 'Bamboo' },
-  { id: 'wood',    name: 'Wood Table' },
-  { id: 'space',   name: 'Starry Sky' },
-  { id: 'grass',   name: 'Moss Meadow' },
-  { id: 'stones',  name: 'River Stones' },
-  { id: 'clouds',  name: 'Mist Clouds' },
-  { id: 'pattern', name: 'Geometric Pattern' }
+  { id: '',        nl: '[geen]',              en: 'None' },
+  { id: 'bamboo',  nl: 'Bamboe',              en: 'Bamboo' },
+  { id: 'wood',    nl: 'Houten tafel',        en: 'Wood Table' },
+  { id: 'space',   nl: 'Sterrenhemel',        en: 'Starry Sky' },
+  { id: 'grass',   nl: 'Grasweide',           en: 'Moss Meadow' },
+  { id: 'stones',  nl: 'Rivierstenen',        en: 'River Stones' },
+  { id: 'clouds',  nl: 'Nevelwolken',         en: 'Mist Clouds' },
+  { id: 'pattern', nl: 'Geometrisch patroon', en: 'Geometric Pattern' }
 ];
 
 const PATTERNS = [
-  { id: 'lattice', name: 'Chinese Lattice' },
-  { id: 'scales',  name: 'Dragon Scales' },
-  { id: 'diamond', name: 'Diamonds' },
-  { id: 'hex',     name: 'Hexagons' },
-  { id: 'waves',   name: 'Waves' },
-  { id: 'chevron', name: 'Chevron' },
-  { id: 'stars',   name: 'Night Stars' }
+  { id: 'lattice', nl: 'Chinees raster', en: 'Chinese Lattice' },
+  { id: 'scales',  nl: 'Drakenschubben', en: 'Dragon Scales' },
+  { id: 'diamond', nl: 'Ruiten',         en: 'Diamonds' },
+  { id: 'hex',     nl: 'Zeshoeken',      en: 'Hexagons' },
+  { id: 'waves',   nl: 'Golven',         en: 'Waves' },
+  { id: 'chevron', nl: 'Visgraat',       en: 'Chevron' },
+  { id: 'stars',   nl: 'Nachtsterren',   en: 'Night Stars' }
 ];
+
+const CAT_KEYS = {
+  All: 'CAT_ALL', Random: 'CAT_RANDOM', Daily: 'CAT_DAILY',
+  Animals: 'CAT_ANIMALS', Architecture: 'CAT_ARCHITECTURE',
+  Plants: 'CAT_PLANTS', Shapes: 'CAT_SHAPES', Symbols: 'CAT_SYMBOLS', Classic: 'CAT_CLASSIC'
+};
+function catLabel(cat) { return CAT_KEYS[cat] ? t(CAT_KEYS[cat]) : cat; }
 
 const TILES = [
   ['t_do1','t_do1','t_do1','t_do1'], ['t_do2','t_do2','t_do2','t_do2'], ['t_do3','t_do3','t_do3','t_do3'],
@@ -1078,30 +1506,48 @@ const TILES_EXT = [];
 for (let i = 1; i < 19; i++) TILES_EXT.push([`t_g${i}`,`t_g${i}`,`t_g${i}`,`t_g${i}`]);
 for (let i = 1; i < 10; i++) TILES_EXT.push([`t_e${i}`,`t_e${i}`,`t_e${i}`,`t_e${i}`]);
 
-const TILE_NAMES = {
-  t_do1:'Pearl (1 Circles)', t_do2:'Pine Tree (2 Circles)', t_do3:'Phoenix (3 Circles)',
-  t_do4:'Jade (4 Circles)', t_do5:'Dragon (5 Circles)', t_do6:'Peach (6 Circles)',
-  t_do7:'Insect (7 Circles)', t_do8:'White Tiger (8 Circles)', t_do9:'Unicorn (9 Circles)',
-  t_ba1:'Peacock (1 Bamboo)', t_ba2:'Duck (2 Bamboo)', t_ba3:'Toad (3 Bamboo)',
-  t_ba4:'Carp (4 Bamboo)', t_ba5:'Lotus (5 Bamboo)', t_ba6:'Water (6 Bamboo)',
-  t_ba7:'Tortoise (7 Bamboo)', t_ba8:'Mushroom (8 Bamboo)', t_ba9:'Willow (9 Bamboo)',
-  t_ch1:'1 Characters', t_ch2:'2 Characters', t_ch3:'3 Characters',
-  t_ch4:'4 Characters', t_ch5:'5 Characters', t_ch6:'6 Characters',
-  t_ch7:'7 Characters', t_ch8:'8 Characters', t_ch9:'9 Characters',
-  t_se_spring:'Spring', t_se_summer:'Summer', t_se_fall:'Fall', t_se_winter:'Winter',
-  t_fl_bamboo:'Bamboo Flower', t_fl_orchid:'Orchid', t_fl_plum:'Plum Blossom', t_fl_chrysanthemum:'Chrysanthemum',
-  t_wi_east:'East Wind', t_wi_south:'South Wind', t_wi_west:'West Wind', t_wi_north:'North Wind',
-  t_dr_red:'Red Dragon', t_dr_green:'Green Dragon', t_dr_white:'White Dragon'
+const TILE_NAMES_I18N = {
+  nl: {
+    t_do1:'Parel (1 Cirkels)', t_do2:'Pijnboom (2 Cirkels)', t_do3:'Feniks (3 Cirkels)',
+    t_do4:'Jade (4 Cirkels)', t_do5:'Draak (5 Cirkels)', t_do6:'Perzik (6 Cirkels)',
+    t_do7:'Insect (7 Cirkels)', t_do8:'Witte tijger (8 Cirkels)', t_do9:'Eenhoorn (9 Cirkels)',
+    t_ba1:'Dagpauwoog (1 Bamboe)', t_ba2:'Eend (2 Bamboe)', t_ba3:'Pad (3 Bamboe)',
+    t_ba4:'Karper (4 Bamboe)', t_ba5:'Lotusbloem (5 Bamboe)', t_ba6:'Water (6 Bamboe)',
+    t_ba7:'Schildpad (7 Bamboe)', t_ba8:'Paddestoel (8 Bamboe)', t_ba9:'Wilg (9 Bamboe)',
+    t_ch1:'1 Symbolen', t_ch2:'2 Symbolen', t_ch3:'3 Symbolen',
+    t_ch4:'4 Symbolen', t_ch5:'5 Symbolen', t_ch6:'6 Symbolen',
+    t_ch7:'7 Symbolen', t_ch8:'8 Symbolen', t_ch9:'9 Symbolen',
+    t_se_spring:'Lente', t_se_summer:'Zomer', t_se_fall:'Herfst', t_se_winter:'Winter',
+    t_fl_bamboo:'Bamboebloem', t_fl_orchid:'Orchidee', t_fl_plum:'Japanse abrikoos', t_fl_chrysanthemum:'Chrysant',
+    t_wi_east:'Oostenwind', t_wi_south:'Zuidenwind', t_wi_west:'Westenwind', t_wi_north:'Noordenwind',
+    t_dr_red:'Rode draak', t_dr_green:'Groene draak', t_dr_white:'Witte draak'
+  },
+  en: {
+    t_do1:'Pearl (1 Circles)', t_do2:'Pine Tree (2 Circles)', t_do3:'Phoenix (3 Circles)',
+    t_do4:'Jade (4 Circles)', t_do5:'Dragon (5 Circles)', t_do6:'Peach (6 Circles)',
+    t_do7:'Insect (7 Circles)', t_do8:'White Tiger (8 Circles)', t_do9:'Unicorn (9 Circles)',
+    t_ba1:'Peacock (1 Bamboo)', t_ba2:'Duck (2 Bamboo)', t_ba3:'Toad (3 Bamboo)',
+    t_ba4:'Carp (4 Bamboo)', t_ba5:'Lotus (5 Bamboo)', t_ba6:'Water (6 Bamboo)',
+    t_ba7:'Tortoise (7 Bamboo)', t_ba8:'Mushroom (8 Bamboo)', t_ba9:'Willow (9 Bamboo)',
+    t_ch1:'1 Characters', t_ch2:'2 Characters', t_ch3:'3 Characters',
+    t_ch4:'4 Characters', t_ch5:'5 Characters', t_ch6:'6 Characters',
+    t_ch7:'7 Characters', t_ch8:'8 Characters', t_ch9:'9 Characters',
+    t_se_spring:'Spring', t_se_summer:'Summer', t_se_fall:'Fall', t_se_winter:'Winter',
+    t_fl_bamboo:'Bamboo Flower', t_fl_orchid:'Orchid', t_fl_plum:'Plum Blossom', t_fl_chrysanthemum:'Chrysanthemum',
+    t_wi_east:'East Wind', t_wi_south:'South Wind', t_wi_west:'West Wind', t_wi_north:'North Wind',
+    t_dr_red:'Red Dragon', t_dr_green:'Green Dragon', t_dr_white:'White Dragon'
+  }
 };
+function tileName(id) { return (TILE_NAMES_I18N[curLang()] || TILE_NAMES_I18N.nl)[id] || id; }
 
 const TILES_INFOS = [
-  { name: 'Circles (Dots)', tiles: ['t_do1','t_do2','t_do3','t_do4','t_do5','t_do6','t_do7','t_do8','t_do9'] },
-  { name: 'Bamboo (Sticks)', tiles: ['t_ba1','t_ba2','t_ba3','t_ba4','t_ba5','t_ba6','t_ba7','t_ba8','t_ba9'] },
-  { name: 'Characters (Wan)', tiles: ['t_ch1','t_ch2','t_ch3','t_ch4','t_ch5','t_ch6','t_ch7','t_ch8','t_ch9'] },
-  { name: 'Winds (Honors)', tiles: ['t_wi_east','t_wi_south','t_wi_west','t_wi_north'] },
-  { name: 'Dragons (Honors)', tiles: ['t_dr_red','t_dr_green','t_dr_white'] },
-  { name: 'Seasons (Any 2 match)', tiles: ['t_se_spring','t_se_summer','t_se_fall','t_se_winter'] },
-  { name: 'Flowers (Any 2 match)', tiles: ['t_fl_bamboo','t_fl_orchid','t_fl_plum','t_fl_chrysanthemum'] }
+  { nl: 'Cirkels (Munten)',              en: 'Circles (Dots)',           tiles: ['t_do1','t_do2','t_do3','t_do4','t_do5','t_do6','t_do7','t_do8','t_do9'] },
+  { nl: 'Bamboe (Stokjes)',              en: 'Bamboo (Sticks)',          tiles: ['t_ba1','t_ba2','t_ba3','t_ba4','t_ba5','t_ba6','t_ba7','t_ba8','t_ba9'] },
+  { nl: 'Symbolen (Tekens)',             en: 'Characters (Wan)',         tiles: ['t_ch1','t_ch2','t_ch3','t_ch4','t_ch5','t_ch6','t_ch7','t_ch8','t_ch9'] },
+  { nl: 'Winden (Eretekens)',            en: 'Winds (Honors)',           tiles: ['t_wi_east','t_wi_south','t_wi_west','t_wi_north'] },
+  { nl: 'Draken (Eretekens)',            en: 'Dragons (Honors)',         tiles: ['t_dr_red','t_dr_green','t_dr_white'] },
+  { nl: 'Seizoenen (Elke 2 passen)',     en: 'Seasons (Any 2 match)',    tiles: ['t_se_spring','t_se_summer','t_se_fall','t_se_winter'] },
+  { nl: 'Bloemen (Elke 2 passen)',       en: 'Flowers (Any 2 match)',    tiles: ['t_fl_bamboo','t_fl_orchid','t_fl_plum','t_fl_chrysanthemum'] }
 ];
 
 /* ==================== HASH & SEEDED PRNG ==================== */
@@ -1826,20 +2272,22 @@ const CHALLENGE_CODES = {
   RUNNING_SAND: 5, THE_PURGE: 6, BLACKOUT: 7
 };
 const CHALLENGES = [
-  { id: 1, key: 'MIDAS_MATCH',  name: 'Midas Match',  objective: 'midas',   allowHint: true, allowUndo: true,  mark: 'midas',  desc: 'Find and match the gold-marked tile. Hints and undo are allowed.' },
-  { id: 2, key: 'SPARKSTONE',   name: 'Sparkstone',   objective: 'clear',   allowHint: true, allowUndo: false, mark: 'spark',  timePerTile: 2500, timeBonus: 20000, desc: 'Clear the board before time runs out. Matching the sparkstone adds 20s and marks a new one.' },
-  { id: 3, key: 'MATCH_RUSH',   name: 'Match Rush',   objective: 'matches', allowHint: true, allowUndo: false, timeLimit: 180000, matchTarget: 30, desc: 'Make 30 matches in 3:00. The board does not have to be cleared.' },
-  { id: 4, key: 'FORTUNE_HUNT', name: 'Fortune Hunt', objective: 'score',   allowHint: true, allowUndo: false, timeLimit: 240000, scoreTarget: 5000, desc: 'Reach 5,000 points in 4:00. Fast matches within 5s build a combo multiplier!' },
-  { id: 5, key: 'RUNNING_SAND', name: 'Running Sand', objective: 'clear',   allowHint: true, allowUndo: false, timeLimit: 45000, timeBonus: 5000, desc: 'You start with 45s. Every match adds +5s (+1s with combo) up to 60s max. Clear the board!' },
-  { id: 6, key: 'THE_PURGE',    name: 'The Purge',    objective: 'suit',    allowHint: true, allowUndo: false, mark: 'target', timePerTile: 2200, desc: 'Remove every tile of the marked green suit before time runs out.' },
-  { id: 7, key: 'BLACKOUT',     name: 'Blackout',     objective: 'clear',   allowHint: true, allowUndo: false, desc: 'Only free tiles show their face; covered tiles stay blank. Hints allowed, undo disabled.' }
+  { id: 1, key: 'MIDAS_MATCH',  objective: 'midas',   allowHint: true, allowUndo: true,  mark: 'midas',  timeBonus: 0 },
+  { id: 2, key: 'SPARKSTONE',   objective: 'clear',   allowHint: true, allowUndo: false, mark: 'spark',  timePerTile: 2500, timeBonus: 20000 },
+  { id: 3, key: 'MATCH_RUSH',   objective: 'matches', allowHint: true, allowUndo: false, timeLimit: 180000, matchTarget: 30 },
+  { id: 4, key: 'FORTUNE_HUNT', objective: 'score',   allowHint: true, allowUndo: false, timeLimit: 240000, scoreTarget: 5000 },
+  { id: 5, key: 'RUNNING_SAND', objective: 'clear',   allowHint: true, allowUndo: false, timeLimit: 45000, timeBonus: 5000 },
+  { id: 6, key: 'THE_PURGE',    objective: 'suit',    allowHint: true, allowUndo: false, mark: 'target', timePerTile: 2200 },
+  { id: 7, key: 'BLACKOUT',     objective: 'clear',   allowHint: true, allowUndo: false }
 ];
+const chName = c => t(`CH_${c.id}_NAME`);
+const chDesc = c => t(`CH_${c.id}_DESC`);
 const SUIT_GROUPS = [
-  { code: 1, name: 'Circles', prefixes: ['t_do'] },
-  { code: 2, name: 'Bamboo', prefixes: ['t_ba'] },
-  { code: 3, name: 'Characters', prefixes: ['t_ch'] },
-  { code: 4, name: 'Honors', prefixes: ['t_wi_', 't_dr_'] },
-  { code: 5, name: 'Bonus', prefixes: ['t_se_', 't_fl_'] }
+  { code: 1, key: 'SUIT_1', prefixes: ['t_do'] },
+  { code: 2, key: 'SUIT_2', prefixes: ['t_ba'] },
+  { code: 3, key: 'SUIT_3', prefixes: ['t_ch'] },
+  { code: 4, key: 'SUIT_4', prefixes: ['t_wi_', 't_dr_'] },
+  { code: 5, key: 'SUIT_5', prefixes: ['t_se_', 't_fl_'] }
 ];
 const COMBO_STEPS = [1, 1.25, 1.5, 2, 3];
 
@@ -1849,7 +2297,7 @@ function createChallengeInstance(id, seed, dayKey, board, getElapsed) {
   const ch = {
     id, info, seed, dayKey,
     points: 0, combo: 0, matches: 0, lastMatchAt: undefined, history: [],
-    timeBonus: 0, progress: undefined, subject: undefined, marks: new Map(), draws: 0,
+    timeBonus: 0, progress: undefined, subjectKey: undefined, marks: new Map(), draws: 0,
     rand() { ch.draws++; return chRng(); },
     get multiplier() { return COMBO_STEPS[Math.min(ch.combo, COMBO_STEPS.length - 1)]; },
     hasTimeLimit() { return info.timeLimit !== undefined || info.timePerTile !== undefined; },
@@ -1891,14 +2339,14 @@ function createChallengeInstance(id, seed, dayKey, board, getElapsed) {
       } else if (id === CHALLENGE_CODES.THE_PURGE) {
         const open = board.stones.filter(s => !s.picked);
         const usable = SUIT_GROUPS.map(g => ({
-          name: g.name,
+          key: g.key,
           stones: open.filter(s => s.img.id && g.prefixes.some(p => s.img.id.startsWith(p)))
         })).filter(g => g.stones.length > 0);
         if (usable.length) {
           const grp = usable[Math.floor(ch.rand() * usable.length)];
           for (const s of grp.stones) ch.markStone(s, 'target');
           ch.timeBonus += grp.stones.length * 4000;
-          ch.subject = grp.name;
+          ch.subjectKey = grp.key;
           ch.progress = { current: 0, total: grp.stones.length };
         }
       }
@@ -1992,6 +2440,7 @@ const storage = {
 };
 
 const defaultSettings = {
+  lang: 'nl',
   gameMode: GAME_MODE_STANDARD,
   buildMode: MODE_SOLVABLE,
   tileset: 'modern',
@@ -2014,6 +2463,7 @@ const defaultSettings = {
   tutorialCompleted: false
 };
 let settings = { ...defaultSettings, ...storage.get('settings', {}) };
+if (settings.lang !== 'en' && settings.lang !== 'nl') settings.lang = 'nl';
 let layoutScores = storage.get('scores', {});
 let dailyStore = storage.get('daily', { days: {}, bestStreak: 0 });
 let randomPreferences = storage.get('randomPrefs', { mx: 'random', my: 'random', seeds: [generateLayoutSeed(), generateLayoutSeed(), generateLayoutSeed(), generateLayoutSeed()] });
@@ -2046,7 +2496,7 @@ function resolveDailyEntry(date = new Date()) {
   const isGen = date.getDay() === 0;
   let layout;
   if (isGen) {
-    layout = { id: 'daily-' + key, name: 'Generated Board', category: 'Daily', mapping: generateSeededRandomMapping('daily-' + key, 'random', 'random') };
+    layout = { id: 'daily-' + key, name: t('GENERATED_BOARD'), category: 'Daily', mapping: generateSeededRandomMapping('daily-' + key, 'random', 'random') };
   } else {
     const elig = LAYOUTS.filter(l => l.mapping.length >= minTiles && l.mapping.length <= 144);
     layout = pickDailyItem(key, 'layout', elig, l => l.id) || LAYOUTS[0];
@@ -2398,7 +2848,7 @@ const game = {
     saveGameState();
     updateAllUI();
     hideModal('modal-message');
-    announce(this.challenge ? `${this.challenge.info.name} challenge started.` : `Started ${layout.name}.`);
+    announce(this.challenge ? t('ANNOUNCE_CHALLENGE_STARTED', { name: chName(this.challenge.info) }) : t('ANNOUNCE_BOARD_STARTED', { name: layout.name }));
   },
 
   clickStone(stone) {
@@ -2474,7 +2924,7 @@ const game = {
       return;
     }
     playSound('MATCH');
-    announce(`Matched. ${this.count} tiles remaining.`);
+    announce(t('ANNOUNCE_MATCHED_N', { count: this.count }));
   },
 
   hint() {
@@ -2593,7 +3043,7 @@ const game = {
       if (ch.dayKey) scoreBest = recordDailyResult(ch.dayKey, ch.id, true, playTime, ch.points);
       this.challenge = null;
       updateAllUI();
-      showMessageModal({ type: 'win', title: 'Challenge Complete!', playTime, score: ch.points, scoreBest });
+      showMessageModal({ type: 'win', titleKey: 'MSG_CHALLENGE_WON', playTime, score: ch.points, scoreBest });
       return;
     }
     let isBest = false;
@@ -2606,7 +3056,7 @@ const game = {
       saveScores();
     }
     updateAllUI();
-    showMessageModal({ type: 'win', title: isBest ? 'Congratulations, New Best Time!' : 'Well Done!', playTime });
+    showMessageModal({ type: 'win', titleKey: isBest ? 'MSG_BEST_TIME' : 'MSG_GOOD', playTime });
   },
 
   loseGame() {
@@ -2621,7 +3071,7 @@ const game = {
       if (ch.dayKey) recordDailyResult(ch.dayKey, ch.id, false, playTime, ch.points);
       this.challenge = null;
       updateAllUI();
-      showMessageModal({ type: 'loss', title: timeUp ? 'Time Is Up!' : 'Challenge Failed', playTime, score: ch.points });
+      showMessageModal({ type: 'loss', titleKey: timeUp ? 'MSG_TIME_UP' : 'MSG_CHALLENGE_LOST', playTime, score: ch.points });
       return;
     }
     if (this.layoutID && !this.layoutID.startsWith('random-')) {
@@ -2631,7 +3081,7 @@ const game = {
       saveScores();
     }
     updateAllUI();
-    showMessageModal({ type: 'loss', title: 'No More Matching Tiles' });
+    showMessageModal({ type: 'loss', titleKey: 'MSG_FAIL' });
   },
 
   resetPanZoom() {
@@ -2672,7 +3122,7 @@ function renderBoard(resetKey = false) {
     }
     html += '<g class="body-layer">';
     for (const d of lvl.items) {
-      const title = d.url && TILE_NAMES[d.url] ? `<title>${TILE_NAMES[d.url]}</title>` : '';
+      const title = d.url && TILE_NAMES_I18N.nl[d.url] ? `<title>${tileName(d.url)}</title>` : '';
       html += `<g class="draw" data-draw-key="${d.key}" transform="${d.pos.translate}">`;
       html += '<rect class="mark-aura" x="-8" y="-8" width="91" height="116" rx="17" ry="17"/>';
       html += '<g class="tile">' + title;
@@ -2806,7 +3256,7 @@ function updateChallengeHUD() {
   const ch = game.challenge;
   if (!ch) { hud.classList.add('hidden'); return; }
   hud.classList.remove('hidden');
-  document.getElementById('ch-name').textContent = ch.info.name;
+  document.getElementById('ch-name').textContent = chName(ch.info);
   const timeWrap = document.getElementById('ch-time-wrap');
   if (ch.hasTimeLimit()) {
     timeWrap.hidden = false;
@@ -2818,7 +3268,7 @@ function updateChallengeHUD() {
   const progWrap = document.getElementById('ch-progress-wrap');
   if (ch.progress) {
     progWrap.hidden = false;
-    document.getElementById('ch-progress-label').textContent = ch.subject || 'Matches';
+    document.getElementById('ch-progress-label').textContent = ch.subjectKey ? t(ch.subjectKey) : (ch.subject || t('CHALLENGE_MATCHES'));
     document.getElementById('ch-progress-text').textContent = `${ch.progress.current} / ${ch.progress.total}`;
     document.getElementById('ch-progress-fill').style.width = Math.min(100, (ch.progress.current / Math.max(1, ch.progress.total)) * 100) + '%';
   } else progWrap.hidden = true;
@@ -2888,6 +3338,8 @@ function openModal(id) {
 }
 function hideModal(id) {
   document.getElementById(id).classList.add('hidden');
+  if (id === 'modal-tutorial') { activeTutMode = null; tutRedrawFn = null; }
+  if (id === 'modal-message') lastMessageCfg = null;
   if (id !== 'modal-message' && game.state === STATES.run && !anyModalOpen()) game.startClock();
   if (game.challenge) syncTileClasses();
 }
@@ -2897,6 +3349,11 @@ function anyModalOpen() {
 
 /* --- New Game & Daily Challenge Modal --- */
 let activeCategory = 'All';
+let activeNewGameTab = 'layouts';
+let activeTutMode = null;
+let tutRedrawFn = null;
+let lastMessageCfg = null;
+
 function showNewGameModal(tab = 'layouts') {
   switchNewGameTab(tab);
   document.getElementById('sel-build-mode').value = settings.buildMode;
@@ -2907,18 +3364,19 @@ function showNewGameModal(tab = 'layouts') {
 }
 
 function switchNewGameTab(tab) {
+  activeNewGameTab = tab;
   document.querySelectorAll('#newgame-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.ngTab === tab));
   document.getElementById('ng-panel-layouts').style.display = tab === 'layouts' ? '' : 'none';
   document.getElementById('ng-panel-daily').style.display = tab === 'daily' ? '' : 'none';
   document.getElementById('ng-footer-layouts').style.display = tab === 'layouts' ? '' : 'none';
-  document.getElementById('newgame-title').textContent = tab === 'daily' ? 'Daily Challenge' : 'Select Board';
+  document.getElementById('newgame-title').textContent = tab === 'daily' ? t('DAILY_CHALLENGE') : t('SELECT_LAYOUT');
 }
 
 function renderLayoutsBrowser() {
   const cats = ['All', ...new Set(LAYOUTS.map(l => l.category)), 'Random'];
   const chips = document.getElementById('layout-chips');
   chips.innerHTML = cats.map(c =>
-    `<button type="button" class="chip-btn${c === activeCategory ? ' active' : ''}" data-cat="${c}">${c}</button>`
+    `<button type="button" class="chip-btn${c === activeCategory ? ' active' : ''}" data-cat="${c}">${catLabel(c)}</button>`
   ).join('');
   chips.querySelectorAll('.chip-btn').forEach(btn => btn.onclick = () => { activeCategory = btn.dataset.cat; renderLayoutsBrowser(); });
 
@@ -2927,11 +3385,11 @@ function renderLayoutsBrowser() {
   let html = '';
 
   if (activeCategory === 'All' || activeCategory === 'Random') {
-    html += `<div class="group-heading">Random Board Generator <span class="count">(Seeded 144 tiles)</span></div>`;
+    html += `<div class="group-heading">${t('BOARD_GENERATOR')} <span class="count">${t('SEEDED_144')}</span></div>`;
     html += `<div class="seed-box">
-      <label class="field-inline">Mirror V <select class="ui-select" id="rl-mx"><option value="random">Random</option><option value="true">Yes</option><option value="false">No</option></select></label>
-      <label class="field-inline">Mirror H <select class="ui-select" id="rl-my"><option value="random">Random</option><option value="true">Yes</option><option value="false">No</option></select></label>
-      <button type="button" class="ui-btn" id="btn-rl-regen">Generate New Seeds</button>
+      <label class="field-inline">${t('MIRROR_V')} <select class="ui-select" id="rl-mx"><option value="random">${t('OPT_RANDOM')}</option><option value="true">${t('OPT_YES')}</option><option value="false">${t('OPT_NO')}</option></select></label>
+      <label class="field-inline">${t('MIRROR_H')} <select class="ui-select" id="rl-my"><option value="random">${t('OPT_RANDOM')}</option><option value="true">${t('OPT_YES')}</option><option value="false">${t('OPT_NO')}</option></select></label>
+      <button type="button" class="ui-btn" id="btn-rl-regen">${t('GEN_NEW_SEEDS')}</button>
     </div><div class="layouts-grid" id="rl-grid"></div>`;
   }
 
@@ -2940,7 +3398,7 @@ function renderLayoutsBrowser() {
     const grouped = {};
     for (const l of filtered) (grouped[l.category] ||= []).push(l);
     for (const [cat, list] of Object.entries(grouped)) {
-      html += `<div class="group-heading">${cat} <span class="count">(${list.length})</span></div><div class="layouts-grid">`;
+      html += `<div class="group-heading">${catLabel(cat)} <span class="count">(${list.length})</span></div><div class="layouts-grid">`;
       for (const l of list) {
         l.preview ||= generatePreviewSVG(l.mapping);
         const sc = layoutScores[l.id] || {};
@@ -2950,7 +3408,7 @@ function renderLayoutsBrowser() {
           <div class="layout-thumb"><img src="${l.preview}" alt=""></div>
           <div class="layout-meta">
             <span class="layout-name">${l.name}</span>
-            <span class="layout-sub"><span>${l.mapping.length} tiles${plays ? ' &middot; ' + plays + 'x' : ''}</span>${best ? `<span class="layout-best">${best}</span>` : ''}</span>
+            <span class="layout-sub"><span>${l.mapping.length} ${t('TILES_UNIT')}${plays ? ' &middot; ' + plays + 'x' : ''}</span>${best ? `<span class="layout-best">${best}</span>` : ''}</span>
           </div>
         </button>`;
       }
@@ -2971,7 +3429,7 @@ function renderLayoutsBrowser() {
           <div class="layout-meta">
             <div style="display:flex;gap:4px;margin-top:4px">
               <input type="text" class="ui-input" data-seed-input="${idx}" value="${seed}" style="width:100%;padding:4px 6px;font-size:0.78rem">
-              <button type="button" class="ui-btn primary" data-play-seed-btn="${idx}" style="padding:4px 10px;font-size:0.78rem">Play</button>
+              <button type="button" class="ui-btn primary" data-play-seed-btn="${idx}" style="padding:4px 10px;font-size:0.78rem">${t('PLAY_BTN')}</button>
             </div>
           </div>
         </div>`;
@@ -3010,7 +3468,7 @@ function startSelectedLayout(layout, challengeSetup) {
 }
 function startSeededGame(seed) {
   const mapping = generateSeededRandomMapping(seed, randomPreferences.mx, randomPreferences.my);
-  startSelectedLayout({ id: 'random-' + seed, name: 'Random (' + seed + ')', category: 'Random', mapping });
+  startSelectedLayout({ id: 'random-' + seed, name: t('RANDOM_BOARD_NAME', { seed }), category: 'Random', mapping });
 }
 
 let calCursor = new Date();
@@ -3022,13 +3480,13 @@ function renderDailyPanel() {
   today.layout.preview ||= generatePreviewSVG(today.layout.mapping);
 
   const year = calCursor.getFullYear(), month = calCursor.getMonth();
-  const monthTitle = calCursor.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+  const monthTitle = calCursor.toLocaleString(isNL() ? 'nl-NL' : 'en-US', { month: 'long', year: 'numeric' });
   const firstDay = new Date(year, month, 1);
   const offset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const tKey = dailyKey();
 
-  let calCells = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(w => `<div class="cal-wd">${w}</div>`).join('');
+  let calCells = t('WEEKDAYS').map(w => `<div class="cal-wd">${w}</div>`).join('');
   for (let i = 0; i < offset; i++) calCells += '<div></div>';
   for (let d = 1; d <= daysInMonth; d++) {
     const dk = dailyKey(new Date(year, month, d));
@@ -3043,24 +3501,24 @@ function renderDailyPanel() {
         <div class="daily-hero">
           <div class="daily-preview-box"><img src="${today.layout.preview}" alt=""></div>
           <div style="flex:1;min-width:210px">
-            <div style="font-size:0.8rem;color:#94a3b8">${today.dayKey} &middot; ${today.layout.name} (${today.layout.mapping.length} tiles)</div>
-            <h3 style="margin:4px 0 6px;color:#fbbf24;font-size:1.25rem">${info.name}</h3>
-            <p style="font-size:0.9rem;color:#cbd5e1;margin:0 0 10px">${info.desc}</p>
+            <div style="font-size:0.8rem;color:#94a3b8">${today.dayKey} &middot; ${today.layout.name} (${today.layout.mapping.length} ${t('TILES_UNIT')})</div>
+            <h3 style="margin:4px 0 6px;color:#fbbf24;font-size:1.25rem">${chName(info)}</h3>
+            <p style="font-size:0.9rem;color:#cbd5e1;margin:0 0 10px">${chDesc(info)}</p>
             <div class="daily-facts">
-              ${info.timeLimit ? `<div class="fact-box"><small>Time Limit</small><strong>${fmtDuration(info.timeLimit)}</strong></div>` : ''}
-              ${info.timePerTile ? `<div class="fact-box"><small>Time Budget</small><strong>${fmtDuration(info.timePerTile * today.layout.mapping.length)}</strong></div>` : ''}
-              ${today.result ? `<div class="fact-box"><small>Today (${today.result.attempts} tries)</small><strong>${today.result.won ? 'Completed' : 'Attempted'}</strong></div>` : ''}
+              ${info.timeLimit ? `<div class="fact-box"><small>${t('TIME_LIMIT')}</small><strong>${fmtDuration(info.timeLimit)}</strong></div>` : ''}
+              ${info.timePerTile ? `<div class="fact-box"><small>${t('TIME_BUDGET')}</small><strong>${fmtDuration(info.timePerTile * today.layout.mapping.length)}</strong></div>` : ''}
+              ${today.result ? `<div class="fact-box"><small>${t('TODAY_TRIES', { count: today.result.attempts })}</small><strong>${today.result.won ? t('DAILY_COMPLETED') : t('DAILY_ATTEMPTED')}</strong></div>` : ''}
             </div>
-            <button type="button" class="ui-btn primary" id="btn-play-daily">${today.result ? 'Play Again' : 'Play Daily Challenge'}</button>
+            <button type="button" class="ui-btn primary" id="btn-play-daily">${today.result ? t('DAILY_REPLAY') : t('DAILY_PLAY')}</button>
           </div>
         </div>
       </div>
       <div class="daily-panel">
-        <h3 style="margin:0 0 10px;font-size:1rem;color:#34d399">Statistics</h3>
+        <h3 style="margin:0 0 10px;font-size:1rem;color:#34d399">${t('STATS')}</h3>
         <div class="streak-list">
-          <div class="streak-row"><span>Current Streak</span><strong>${stats.streak}</strong></div>
-          <div class="streak-row"><span>Best Streak</span><strong>${stats.bestStreak}</strong></div>
-          <div class="streak-row"><span>Won / Played</span><strong>${stats.won} / ${stats.played}</strong></div>
+          <div class="streak-row"><span>${t('DAILY_STREAK')}</span><strong>${stats.streak}</strong></div>
+          <div class="streak-row"><span>${t('DAILY_STREAK_BEST')}</span><strong>${stats.bestStreak}</strong></div>
+          <div class="streak-row"><span>${t('DAILY_WON_PLAYED')}</span><strong>${stats.won} / ${stats.played}</strong></div>
         </div>
       </div>
     </div>
@@ -3074,13 +3532,14 @@ function renderDailyPanel() {
         <div class="calendar-grid">${calCells}</div>
       </div>
       <div class="daily-panel">
-        <h3 style="margin:0 0 10px;font-size:1rem;color:#34d399">Challenge Modes &amp; Best Scores</h3>
+        <h3 style="margin:0 0 10px;font-size:1rem;color:#34d399">${t('CHALLENGE_MODES_BEST')}</h3>
         <ul class="scores-list">
           ${CHALLENGES.map(c => {
             const b = stats.bests[c.id];
-            return `<li><button type="button" class="score-row-btn${c.id === today.challengeId ? ' current' : ''}" data-practice-ch="${c.id}" title="Click to practice ${c.name}">
-              <span>${c.name}</span>
-              <span style="color:#6ee7b7;font-weight:700">${b ? b.score + ' pts' : 'Practice &rarr;'}</span>
+            const nm = chName(c);
+            return `<li><button type="button" class="score-row-btn${c.id === today.challengeId ? ' current' : ''}" data-practice-ch="${c.id}" title="${t('PRACTICE_TITLE', { name: nm })}">
+              <span>${nm}</span>
+              <span style="color:#6ee7b7;font-weight:700">${b ? b.score + ' ' + t('PTS_UNIT') : t('PRACTICE_CTA')}</span>
             </button></li>`;
           }).join('')}
         </ul>
@@ -3111,19 +3570,20 @@ function showSettingsModal() {
 function renderSettingsPanel() {
   document.querySelectorAll('#settings-tabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.setTab === activeSettingsTab));
   const body = document.getElementById('settings-body');
+  const lang = curLang();
   if (activeSettingsTab === 'tiles') {
     body.innerHTML = `
       <div class="settings-section">
-        <h3>Tileset Art</h3>
+        <h3>${t('TILESET_ART')}</h3>
         <div class="options-grid">
-          ${TILESETS.map(ts => `<label class="opt-card"><input type="radio" name="s-tset" value="${ts.id}" ${settings.tileset === ts.id ? 'checked' : ''}><span>${ts.name}</span></label>`).join('')}
+          ${TILESETS.map(ts => `<label class="opt-card"><input type="radio" name="s-tset" value="${ts.id}" ${settings.tileset === ts.id ? 'checked' : ''}><span>${ts[lang]}</span></label>`).join('')}
         </div>
       </div>
       <div class="settings-section">
-        <h3>Tile Style &amp; Live Preview</h3>
+        <h3>${t('TILE_STYLE_PREVIEW')}</h3>
         <div class="preview-row">
           <div class="checks-list" style="flex:1">
-            ${[['tile3d','3D Tiles'],['shadows','Drop Shadows'],['contrast','Higher Contrast'],['dark','Dark Tiles']].map(([k, lbl]) =>
+            ${[['tile3d',t('TILES_3D')],['shadows',t('TILES_SHADOWS')],['contrast',t('HIGHER_CONTRAST')],['dark',t('TILES_DARK')]].map(([k, lbl]) =>
               `<label class="check-row"><input type="checkbox" data-set-chk="${k}" ${settings[k] ? 'checked' : ''}><span>${lbl}</span></label>`
             ).join('')}
           </div>
@@ -3146,19 +3606,19 @@ function renderSettingsPanel() {
       renderBoard(false); renderSettingsPanel();
     });
   } else if (activeSettingsTab === 'theme') {
-    body.innerHTML = `<div class="settings-section"><h3>Board Color Theme (14 Themes)</h3><div class="options-grid">
-      ${THEMES.map(t => `<label class="opt-card"><input type="radio" name="s-theme" value="${t.id}" ${settings.theme === t.id ? 'checked' : ''}><span>${t.name}</span><span class="theme-swatches">${t.colors.slice(0,3).map(c => `<i class="swatch" style="background:${c}"></i>`).join('')}</span></label>`).join('')}
+    body.innerHTML = `<div class="settings-section"><h3>${t('BOARD_COLOR_THEMES')}</h3><div class="options-grid">
+      ${THEMES.map(th => `<label class="opt-card"><input type="radio" name="s-theme" value="${th.id}" ${settings.theme === th.id ? 'checked' : ''}><span>${th[lang]}</span><span class="theme-swatches">${th.colors.slice(0,3).map(c => `<i class="swatch" style="background:${c}"></i>`).join('')}</span></label>`).join('')}
     </div></div>`;
     body.querySelectorAll('input[name="s-theme"]').forEach(r => r.onchange = () => {
       settings.theme = r.value; saveSettings(); applyThemeAndBackground();
     });
   } else if (activeSettingsTab === 'bg') {
     body.innerHTML = `
-      <div class="settings-section"><h3>Background</h3><div class="options-grid">
-        ${BACKGROUNDS.map(b => `<label class="opt-card"><input type="radio" name="s-bg" value="${b.id}" ${settings.background === b.id ? 'checked' : ''}><span>${b.name}</span></label>`).join('')}
+      <div class="settings-section"><h3>${t('BACKGROUNDS_HEAD')}</h3><div class="options-grid">
+        ${BACKGROUNDS.map(b => `<label class="opt-card"><input type="radio" name="s-bg" value="${b.id}" ${settings.background === b.id ? 'checked' : ''}><span>${b[lang]}</span></label>`).join('')}
       </div></div>
-      ${settings.background === 'pattern' ? `<div class="settings-section"><h3>Geometric Patterns</h3><div class="options-grid">
-        ${PATTERNS.map(p => `<label class="opt-card"><input type="radio" name="s-pat" value="${p.id}" ${settings.pattern === p.id ? 'checked' : ''}><span>${p.name}</span></label>`).join('')}
+      ${settings.background === 'pattern' ? `<div class="settings-section"><h3>${t('PATTERNS_HEAD')}</h3><div class="options-grid">
+        ${PATTERNS.map(p => `<label class="opt-card"><input type="radio" name="s-pat" value="${p.id}" ${settings.pattern === p.id ? 'checked' : ''}><span>${p[lang]}</span></label>`).join('')}
       </div></div>` : ''}`;
     body.querySelectorAll('input[name="s-bg"]').forEach(r => r.onchange = () => {
       settings.background = r.value; saveSettings(); applyThemeAndBackground(); renderSettingsPanel();
@@ -3168,13 +3628,28 @@ function renderSettingsPanel() {
     });
   } else if (activeSettingsTab === 'ui') {
     const items = [
-      ['sounds','Sounds on/off'], ['showClock','Show game timer'], ['showDailyChallenge','Show daily challenge'],
-      ['rotateBoard','Rotate board in portrait'], ['zoomBoard','Zoom and move board'], ['confetti','Victory confetti'],
-      ['tileAnimations','Board animations'], ['hintAnimations','Hint animations'], ['dailyAnimations','Challenge animations']
+      ['sounds', t('AUDIO_SOUNDS')], ['showClock', t('SHOW_CLOCK')], ['showDailyChallenge', t('SHOW_DAILY_CHALLENGE')],
+      ['rotateBoard', t('ROTATE_BOARD')], ['zoomBoard', t('ZOOM_BOARD')], ['confetti', t('VICTORY_CONFETTI')],
+      ['tileAnimations', t('BOARD_ANIMATIONS')], ['hintAnimations', t('HINT_ANIMATIONS')], ['dailyAnimations', t('DAILY_ANIMATIONS')]
     ];
-    body.innerHTML = `<div class="settings-section"><h3>Interface &amp; Animations</h3><div class="checks-list">
-      ${items.map(([k, lbl]) => `<label class="check-row"><input type="checkbox" data-ui-chk="${k}" ${settings[k] ? 'checked' : ''}><span>${lbl}</span></label>`).join('')}
-    </div></div>`;
+    body.innerHTML = `
+      <div class="settings-section">
+        <h3>${t('LANGUAGE_SECTION')}</h3>
+        <div class="check-row" style="justify-content:space-between;cursor:default">
+          <div>
+            <div style="font-weight:700">${t('LANG_LABEL')}</div>
+            <div style="font-size:0.8rem;color:#94a3b8">${t('LANG_DESC')}</div>
+          </div>
+          <button type="button" class="lang-switch" id="settings-lang-toggle" role="switch" aria-checked="${lang === 'nl'}" data-lang="${lang}">
+            <span class="lang-opt" data-opt="nl">NL &middot; ${t('LANG_NL')}</span>
+            <span class="lang-opt" data-opt="en">EN &middot; ${t('LANG_EN')}</span>
+          </button>
+        </div>
+      </div>
+      <div class="settings-section"><h3>${t('UI_ANIMATIONS_HEAD')}</h3><div class="checks-list">
+        ${items.map(([k, lbl]) => `<label class="check-row"><input type="checkbox" data-ui-chk="${k}" ${settings[k] ? 'checked' : ''}><span>${lbl}</span></label>`).join('')}
+      </div></div>`;
+    document.getElementById('settings-lang-toggle').onclick = () => toggleLanguage();
     body.querySelectorAll('[data-ui-chk]').forEach(c => c.onchange = () => {
       settings[c.dataset.uiChk] = c.checked; saveSettings();
       if (!settings.zoomBoard) game.resetPanZoom();
@@ -3187,10 +3662,10 @@ function renderSettingsPanel() {
     }).join('');
     body.innerHTML = `<div class="settings-section">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <h3 style="margin:0">Best Times &amp; Statistics</h3>
-        <button type="button" class="ui-btn danger" id="btn-clear-stats">Clear Best Times</button>
+        <h3 style="margin:0">${t('BEST_TIMES_STATS')}</h3>
+        <button type="button" class="ui-btn danger" id="btn-clear-stats">${t('BEST_TIMES_CLEAR')}</button>
       </div>
-      ${rows ? `<table style="width:100%;border-collapse:collapse;font-size:0.9rem"><thead><tr style="text-align:left;color:#94a3b8;border-bottom:1px solid var(--dialog-border-color)"><th>Layout</th><th>Won</th><th>Lost</th><th>Best Time</th></tr></thead><tbody>${rows}</tbody></table>` : '<p style="color:#94a3b8">No games finished yet.</p>'}
+      ${rows ? `<table style="width:100%;border-collapse:collapse;font-size:0.9rem"><thead><tr style="text-align:left;color:#94a3b8;border-bottom:1px solid var(--dialog-border-color)"><th>${t('TH_LAYOUT')}</th><th>${t('STATS_WIN')}</th><th>${t('STATS_LOSE')}</th><th>${t('TH_BEST_TIME')}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p style="color:#94a3b8">${t('STATS_EMPTY')}</p>`}
     </div>`;
     document.getElementById('btn-clear-stats').onclick = () => {
       layoutScores = {}; saveScores(); renderSettingsPanel();
@@ -3202,16 +3677,17 @@ function renderSettingsPanel() {
 function showTilesInfoModal() {
   const body = document.getElementById('tiles-info-body');
   const darkCls = settings.dark ? ' dark' : '';
+  const lang = curLang();
   body.innerHTML = TILES_INFOS.map(grp => `
     <div class="tiles-info-group">
-      <h3>${grp.name}</h3>
+      <h3>${grp[lang]}</h3>
       <div class="tiles-strip">
         ${grp.tiles.map(tid => `<div class="tile-info-card">
           <svg width="54" height="72" viewBox="-2 -2 86 114"><g class="stage tile3d${darkCls}"><g class="draw"><g class="tile">
             <rect class="side-base" x="6" y="7" width="75" height="100" rx="10"/><rect class="stone" x="0" y="0" width="75" height="100" rx="10"/>
             <use href="#tset_${tid}" x="6" y="6" width="63" height="88"/>
           </g></g></g></svg>
-          <span>${TILE_NAMES[tid] || tid}</span>
+          <span>${tileName(tid)}</span>
         </div>`).join('')}
       </div>
     </div>`).join('');
@@ -3220,32 +3696,66 @@ function showTilesInfoModal() {
 
 /* --- Help & Interactive 5-Step Tutorial --- */
 const TUTORIAL_STEPS = [
-  { title: '1. Your first match', desc: 'Click a tile to select it, then click a matching tile to remove the pair. Clear all 4 tiles!', board: [[0,0,0,1],[0,4,0,5],[0,0,2,2],[0,4,2,6]] },
-  { title: '2. Blocked tiles', desc: 'A tile is blocked when another sits on top of it. Clear the top tile first to free the one below!', board: [[0,0,0,1],[0,4,0,5],[0,0,2,6],[1,4,0,2]] },
-  { title: '3. Squeezed tiles', desc: 'A tile is blocked when tiles sit on both its left and right sides. Remove a side blocker first!', board: [[0,0,0,1],[0,2,0,5],[0,4,0,2],[0,2,2,6]] },
-  { title: '4. Tricky tiles (Flowers)', desc: 'Flower tiles look different, yet any two Flowers match! The same applies to Seasons.', board: [[0,0,0,129],[0,4,0,130],[0,0,2,131],[0,4,2,132]] },
-  { title: '5. Mini challenge', desc: 'Put it all together! Clear top blockers, side blockers, and match Seasons.', board: [[0,0,0,109],[0,4,0,5],[1,0,0,9],[0,0,2,110],[0,2,2,1],[0,4,2,10],[0,0,4,2],[0,4,4,6]] }
+  {
+    nl: { title: '1. Je eerste paar', desc: 'Klik op een steen om deze te selecteren en klik dan op een bijpassende steen om het paar te verwijderen. Ruim alle 4 stenen op!' },
+    en: { title: '1. Your first match', desc: 'Click a tile to select it, then click a matching tile to remove the pair. Clear all 4 tiles!' },
+    board: [[0,0,0,1],[0,4,0,5],[0,0,2,2],[0,4,2,6]]
+  },
+  {
+    nl: { title: '2. Geblokkeerde stenen', desc: 'Een steen is geblokkeerd als er een andere steen bovenop ligt. Verwijder eerst de bovenste steen!' },
+    en: { title: '2. Blocked tiles', desc: 'A tile is blocked when another sits on top of it. Clear the top tile first to free the one below!' },
+    board: [[0,0,0,1],[0,4,0,5],[0,0,2,6],[1,4,0,2]]
+  },
+  {
+    nl: { title: '3. Ingeklemde stenen', desc: 'Een steen is geblokkeerd als er links én rechts stenen liggen. Verwijder eerst een van de zijstenen!' },
+    en: { title: '3. Squeezed tiles', desc: 'A tile is blocked when tiles sit on both its left and right sides. Remove a side blocker first!' },
+    board: [[0,0,0,1],[0,2,0,5],[0,4,0,2],[0,2,2,6]]
+  },
+  {
+    nl: { title: '4. Bijzondere stenen (Bloemen)', desc: 'Bloem-stenen zien er verschillend uit, maar elke twee Bloemen passen bij elkaar! Hetzelfde geldt voor Seizoenen.' },
+    en: { title: '4. Tricky tiles (Flowers)', desc: 'Flower tiles look different, yet any two Flowers match! The same applies to Seasons.' },
+    board: [[0,0,0,129],[0,4,0,130],[0,0,2,131],[0,4,2,132]]
+  },
+  {
+    nl: { title: '5. Mini-uitdaging', desc: 'Alles samen! Verwijder boven- en zijblokkades en combineer Seizoenen.' },
+    en: { title: '5. Mini challenge', desc: 'Put it all together! Clear top blockers, side blockers, and match Seasons.' },
+    board: [[0,0,0,109],[0,4,0,5],[1,0,0,9],[0,0,2,110],[0,2,2,1],[0,4,2,10],[0,0,4,2],[0,4,4,6]]
+  }
 ];
 
 function showHelpModal() {
+  const rows = isNL()
+    ? [
+        ['Pijltjestoetsen', 'Navigeren tussen vrije stenen'],
+        ['Enter / Spatie', 'Geselecteerde steen kiezen (Spatie pauzeert buiten het bord)'],
+        ['T', 'Tip (blader door open paren)'],
+        ['U', 'Laatste zet ongedaan maken'],
+        ['M', 'Stenen schudden'],
+        ['P', 'Pauzeren / Doorgaan'],
+        ['N / D', 'Nieuw spel / Dagelijkse uitdaging'],
+        ['S / I / H / Z / L', 'Instellingen / Stenen / Hulp / Zen-modus / Taal (NL/EN)']
+      ]
+    : [
+        ['Arrow keys', 'Navigate between open tiles'],
+        ['Enter / Space', 'Select focused tile (Space outside pauses)'],
+        ['T', 'Hint (cycle open pairs)'],
+        ['U', 'Undo last match'],
+        ['M', 'Shuffle tiles'],
+        ['P', 'Pause / Continue'],
+        ['N / D', 'New Game / Daily Challenge'],
+        ['S / I / H / Z / L', 'Settings / Tiles Info / Help / Zen Mode / Language (NL/EN)']
+      ];
   document.getElementById('help-body').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-      <p style="margin:0;color:#cbd5e1">Match identical <strong>open</strong> pairs until the board is cleared. Any two Flowers match each other, and any two Seasons match each other.</p>
-      <button type="button" class="ui-btn primary" id="btn-launch-tut">Play Interactive Tutorial</button>
+      <p style="margin:0;color:#cbd5e1">${t('HELP_INTRO_HTML')}</p>
+      <button type="button" class="ui-btn primary" id="btn-launch-tut">${t('PLAY_TUTORIAL_BTN')}</button>
     </div>
-    <h3 style="color:#34d399;margin:12px 0 6px">When is a tile open?</h3>
-    <p style="margin:0 0 12px;color:#94a3b8">A tile is open if no tile sits on top of it and at least its left or right side is free.</p>
-    <h3 style="color:#34d399;margin:12px 0 6px">Keyboard Shortcuts</h3>
+    <h3 style="color:#34d399;margin:12px 0 6px">${t('HOW_OPEN_TITLE')}</h3>
+    <p style="margin:0 0 12px;color:#94a3b8">${t('HOW_OPEN_DESC')}</p>
+    <h3 style="color:#34d399;margin:12px 0 6px">${t('SHORTCUTS')}</h3>
     <table style="width:100%;border-collapse:collapse;font-size:0.9rem">
       <tbody>
-        <tr><td style="padding:4px 0"><strong>Arrow keys</strong></td><td>Navigate between open tiles</td></tr>
-        <tr><td style="padding:4px 0"><strong>Enter / Space</strong></td><td>Select focused tile (Space outside pauses)</td></tr>
-        <tr><td style="padding:4px 0"><strong>T</strong></td><td>Hint (cycle open pairs)</td></tr>
-        <tr><td style="padding:4px 0"><strong>U</strong></td><td>Undo last match</td></tr>
-        <tr><td style="padding:4px 0"><strong>M</strong></td><td>Shuffle tiles</td></tr>
-        <tr><td style="padding:4px 0"><strong>P</strong></td><td>Pause / Continue</td></tr>
-        <tr><td style="padding:4px 0"><strong>N / D</strong></td><td>New Game / Daily Challenge</td></tr>
-        <tr><td style="padding:4px 0"><strong>S / I / H / Z</strong></td><td>Settings / Tiles Info / Help / Zen Mode</td></tr>
+        ${rows.map(([k, desc]) => `<tr><td style="padding:4px 0"><strong>${k}</strong></td><td>${desc}</td></tr>`).join('')}
       </tbody>
     </table>`;
   document.getElementById('btn-launch-tut').onclick = () => { hideModal('modal-help'); startTutorial(); };
@@ -3253,18 +3763,23 @@ function showHelpModal() {
 }
 
 function startTutorial() {
+  activeTutMode = 'steps';
   let stepIdx = 0;
+  let lastMsgKey = '';
   const tiles = new Tiles(144);
   const renderStep = () => {
     const step = TUTORIAL_STEPS[stepIdx];
     const stones = step.board.map(st => {
-      const t = tiles.list[st[3]];
-      return new Stone(st[0], st[1], st[2], st[3], t.groupNr);
+      const tl = tiles.list[st[3]];
+      return new Stone(st[0], st[1], st[2], st[3], tl.groupNr);
     });
     fillStones(stones, tiles);
     let sel = null;
+    lastMsgKey = '';
     const body = document.getElementById('tut-body');
-    const drawTut = (msg = '') => {
+    const drawTut = (msgKey = '') => {
+      if (msgKey !== undefined) lastMsgKey = msgKey;
+      const lang = curLang();
       let rem = 0;
       for (const s of stones) {
         s.blocked = !s.picked && s.isBlocked();
@@ -3283,23 +3798,24 @@ function startTutorial() {
           <use href="#tset_${d.s.img.id}" x="6" y="6" width="63" height="88"/>
         </g></g>`;
       }).join('');
+      const stTxt = step[lang] || step.nl;
       body.innerHTML = `
-        <div style="font-size:0.8rem;color:#94a3b8">Step ${stepIdx + 1} of ${TUTORIAL_STEPS.length}</div>
-        <h3 style="margin:4px 0 6px;color:#34d399">${step.title}</h3>
-        <p style="margin:0;color:#cbd5e1;font-size:0.92rem">${step.desc}</p>
+        <div style="font-size:0.8rem;color:#94a3b8">${t('TUT_STEP_COUNTER', { current: stepIdx + 1, total: TUTORIAL_STEPS.length })}</div>
+        <h3 style="margin:4px 0 6px;color:#34d399">${stTxt.title}</h3>
+        <p style="margin:0;color:#cbd5e1;font-size:0.92rem">${stTxt.desc}</p>
         <div class="tut-board-wrap">
           <svg width="100%" height="100%" viewBox="${vx} ${vy} ${vw} ${vh}"><g class="stage tile3d${settings.dark ? ' dark' : ''}">${svgInner}</g></svg>
         </div>
-        <div class="tut-feedback">${msg}</div>
+        <div class="tut-feedback">${lastMsgKey ? t(lastMsgKey) : ''}</div>
         <div style="display:flex;justify-content:space-between;margin-top:8px">
-          <button type="button" class="ui-btn" id="tut-skip">Skip Tutorial</button>
-          ${rem === 0 ? `<button type="button" class="ui-btn primary" id="tut-next">${stepIdx < TUTORIAL_STEPS.length - 1 ? 'Next Step' : 'Start Playing!'}</button>` : ''}
+          <button type="button" class="ui-btn" id="tut-skip">${t('TUT_SKIP')}</button>
+          ${rem === 0 ? `<button type="button" class="ui-btn primary" id="tut-next">${stepIdx < TUTORIAL_STEPS.length - 1 ? t('TUT_NEXT') : t('TUT_START_PLAYING')}</button>` : ''}
         </div>`;
       body.querySelectorAll('[data-tut-idx]').forEach(g => g.onclick = () => {
         const st = items[Number(g.dataset.tutIdx)].s;
-        if (st.blocked) { playSound('NOPE'); drawTut('That tile is blocked! Remove top or side tiles first.'); return; }
+        if (st.blocked) { playSound('NOPE'); drawTut('TUT_FEEDBACK_BLOCKED'); return; }
         if (sel && sel !== st && sel.groupNr === st.groupNr) {
-          sel.picked = true; st.picked = true; sel = null; playSound('MATCH'); drawTut('Nice match!');
+          sel.picked = true; st.picked = true; sel = null; playSound('MATCH'); drawTut('TUT_FEEDBACK_MATCH');
         } else {
           sel = sel === st ? null : st; playSound('SELECT'); drawTut('');
         }
@@ -3314,7 +3830,8 @@ function startTutorial() {
         else { settings.tutorialCompleted = true; saveSettings(); hideModal('modal-tutorial'); showNewGameModal('layouts'); }
       };
     };
-    drawTut();
+    tutRedrawFn = () => drawTut(undefined);
+    drawTut('');
   };
   renderStep();
   openModal('modal-tutorial');
@@ -3322,26 +3839,28 @@ function startTutorial() {
 
 /* --- Game Message Modal --- */
 function showMessageModal(cfg) {
+  lastMessageCfg = cfg;
   const card = document.getElementById('message-card');
   if (cfg.type === 'pause') {
     card.innerHTML = `
-      <h2 class="modal-title" style="margin-bottom:8px">${cfg.saved ? 'Continue Saved Game' : 'Game Paused'}</h2>
-      <p class="msg-sub">Click Continue to resume playing.</p>
+      <h2 class="modal-title" style="margin-bottom:8px">${t(cfg.saved ? 'MSG_CONTINUE_SAVE' : 'MSG_GAME_PAUSED')}</h2>
+      <p class="msg-sub">${t('MSG_RESUME_HINT')}</p>
       <div class="msg-actions">
-        <button type="button" class="ui-btn primary" id="msg-resume">Continue</button>
-        <button type="button" class="ui-btn" id="msg-newgame">New Game</button>
+        <button type="button" class="ui-btn primary" id="msg-resume">${t('MSG_CONTINUE')}</button>
+        <button type="button" class="ui-btn" id="msg-newgame">${t('MSG_NEW_GAME')}</button>
       </div>`;
     document.getElementById('msg-resume').onclick = () => game.resume();
     document.getElementById('msg-newgame').onclick = () => { hideModal('modal-message'); showNewGameModal(); };
   } else {
     const canRescue = cfg.type === 'loss' && game.allowsShuffle() && game.shuffleCount < MAX_SHUFFLES_IN_A_ROW && !game.challenge;
+    const titleStr = cfg.titleKey ? t(cfg.titleKey) : cfg.title;
     card.innerHTML = `
-      <h2 class="msg-title${cfg.type === 'loss' ? ' lost' : ''}">${cfg.title}</h2>
-      ${cfg.playTime ? `<p class="msg-sub">Time: <strong>${fmtDuration(cfg.playTime)}</strong></p>` : ''}
-      ${cfg.score !== undefined ? `<p class="msg-sub">Score: <strong>${cfg.score}</strong>${cfg.scoreBest ? ' <span style="color:#fbbf24;font-weight:700">(New Best!)</span>' : ''}</p>` : ''}
+      <h2 class="msg-title${cfg.type === 'loss' ? ' lost' : ''}">${titleStr}</h2>
+      ${cfg.playTime ? `<p class="msg-sub">${t('MSG_TIME_LABEL')} <strong>${fmtDuration(cfg.playTime)}</strong></p>` : ''}
+      ${cfg.score !== undefined ? `<p class="msg-sub">${t('MSG_SCORE_LABEL')} <strong>${cfg.score}</strong>${cfg.scoreBest ? ` <span style="color:#fbbf24;font-weight:700">${t('MSG_NEW_BEST_BADGE')}</span>` : ''}</p>` : ''}
       <div class="msg-actions">
-        ${canRescue ? '<button type="button" class="ui-btn primary" id="msg-shuffle">Shuffle &amp; Continue</button>' : ''}
-        <button type="button" class="ui-btn primary" id="msg-new">Play Again / Select Board</button>
+        ${canRescue ? `<button type="button" class="ui-btn primary" id="msg-shuffle">${t('MSG_SHUFFLE_CONT')}</button>` : ''}
+        <button type="button" class="ui-btn primary" id="msg-new">${t('MSG_PLAY_AGAIN_BOARD')}</button>
       </div>`;
     const ms = document.getElementById('msg-shuffle');
     if (ms) ms.onclick = () => { hideModal('modal-message'); game.state = STATES.run; game.shuffle(); };
@@ -3510,6 +4029,70 @@ function setupBoardEvents() {
 }
 
 /* ==================== GLOBAL CONTROLS & SHORTCUTS ==================== */
+function applyLanguageUI() {
+  const lang = curLang();
+  document.documentElement.lang = lang;
+  document.title = t('APP_TITLE');
+
+  for (const swId of ['btn-lang-toggle', 'settings-lang-toggle']) {
+    const sw = document.getElementById(swId);
+    if (!sw) continue;
+    sw.dataset.lang = lang;
+    sw.setAttribute('aria-checked', String(lang === 'nl'));
+  }
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  });
+
+  // Update SVG tile tooltip titles on board
+  const stage = document.getElementById('board-stage');
+  if (stage && game.drawStones.length) {
+    const byKey = new Map(game.drawStones.map(d => [d.key, d]));
+    stage.querySelectorAll('g.draw').forEach(g => {
+      const d = byKey.get(g.dataset.drawKey);
+      const ttl = g.querySelector('g.tile > title');
+      if (d && ttl && d.url) ttl.textContent = tileName(d.url);
+    });
+  }
+
+  updateChallengeHUD();
+
+  if (!document.getElementById('modal-newgame').classList.contains('hidden')) {
+    switchNewGameTab(activeNewGameTab);
+    renderLayoutsBrowser();
+    renderDailyPanel();
+  }
+  if (!document.getElementById('modal-settings').classList.contains('hidden')) renderSettingsPanel();
+  if (!document.getElementById('modal-info').classList.contains('hidden')) showTilesInfoModal();
+  if (!document.getElementById('modal-help').classList.contains('hidden')) showHelpModal();
+  if (!document.getElementById('modal-tutorial').classList.contains('hidden')) {
+    if (activeTutMode === 'welcome') showWelcomeTutorialPrompt();
+    else if (activeTutMode === 'steps' && tutRedrawFn) tutRedrawFn();
+  }
+  if (!document.getElementById('modal-message').classList.contains('hidden') && lastMessageCfg) {
+    showMessageModal(lastMessageCfg);
+  }
+}
+
+function setLanguage(lang) {
+  settings.lang = lang === 'en' ? 'en' : 'nl';
+  saveSettings();
+  applyLanguageUI();
+}
+function toggleLanguage() {
+  setLanguage(curLang() === 'nl' ? 'en' : 'nl');
+}
+
 function setupUIEvents() {
   document.getElementById('btn-start-screen').onclick = () => {
     if (settings.tutorialCompleted) showNewGameModal('layouts');
@@ -3517,6 +4100,7 @@ function setupUIEvents() {
   };
   document.getElementById('btn-help').onclick = () => showHelpModal();
   document.getElementById('btn-daily').onclick = () => showNewGameModal('daily');
+  document.getElementById('btn-lang-toggle').onclick = () => toggleLanguage();
   document.getElementById('btn-newgame').onclick = () => showNewGameModal('layouts');
   document.getElementById('btn-pause').onclick = () => game.togglePause();
   document.getElementById('btn-shuffle').onclick = () => game.shuffle();
@@ -3567,6 +4151,7 @@ function setupUIEvents() {
     if (k === 'h') showHelpModal();
     else if (k === 'i') showTilesInfoModal();
     else if (k === 's') showSettingsModal();
+    else if (k === 'l') toggleLanguage();
     else if (k === 't') game.hint();
     else if (k === 'm') game.shuffle();
     else if (k === 'u') game.doUndo();
@@ -3592,7 +4177,7 @@ function saveGameState() {
       id: ch.id, seed: ch.seed, dayKey: ch.dayKey,
       points: ch.points, matches: ch.matches, combo: ch.combo,
       lastMatchAt: ch.lastMatchAt, timeBonus: ch.timeBonus,
-      subject: ch.subject, draws: ch.draws,
+      subjectKey: ch.subjectKey, draws: ch.draws,
       marks: game.stones.filter(s => s.mark).map(s => [s.z, s.x, s.y, s.mark])
     } : undefined
   });
@@ -3637,6 +4222,7 @@ function loadSavedGameState() {
     ch.combo = sc.combo || 0;
     ch.lastMatchAt = sc.lastMatchAt;
     ch.timeBonus = sc.timeBonus || 0;
+    ch.subjectKey = sc.subjectKey;
     ch.subject = sc.subject;
     for (let i = 0; i < (sc.draws || 0); i++) ch.rand();
     ch.marks.clear();
@@ -3660,18 +4246,19 @@ function loadSavedGameState() {
 }
 
 function showWelcomeTutorialPrompt() {
+  activeTutMode = 'welcome';
   const body = document.getElementById('tut-body');
   body.innerHTML = `
-    <h3 style="margin:0 0 8px;color:#34d399;font-size:1.3rem">Welcome to Mah!</h3>
-    <p style="margin:0 0 12px;color:#cbd5e1">New here? Jump into a short 5-step interactive tutorial to learn tile matching, or skip straight to choosing a board.</p>
+    <h3 style="margin:0 0 8px;color:#34d399;font-size:1.3rem">${t('WELCOME_TITLE')}</h3>
+    <p style="margin:0 0 12px;color:#cbd5e1">${t('WELCOME_DESC')}</p>
     <ul style="color:#94a3b8;padding-left:20px;margin:0 0 18px;line-height:1.6">
-      <li>Learn by playing &mdash; quick hands-on steps</li>
-      <li>Covers blocked tiles, squeezed tiles &amp; Flowers/Seasons</li>
-      <li>Skip anytime and jump into 84 layouts or Daily Challenges</li>
+      <li>${t('WELCOME_B1')}</li>
+      <li>${t('WELCOME_B2')}</li>
+      <li>${t('WELCOME_B3')}</li>
     </ul>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
-      <button type="button" class="ui-btn" id="wel-skip">Skip Tutorial</button>
-      <button type="button" class="ui-btn primary" id="wel-start">Start Tutorial</button>
+      <button type="button" class="ui-btn" id="wel-skip">${t('TUT_SKIP')}</button>
+      <button type="button" class="ui-btn primary" id="wel-start">${t('WELCOME_START')}</button>
     </div>`;
   document.getElementById('wel-skip').onclick = () => {
     settings.tutorialCompleted = true; saveSettings(); hideModal('modal-tutorial'); showNewGameModal('layouts');
@@ -3686,6 +4273,7 @@ updateTileAtlas();
 applyThemeAndBackground();
 setupBoardEvents();
 setupUIEvents();
+applyLanguageUI();
 if (!loadSavedGameState()) { syncTileClasses(); updateAllUI(); }
 })();
 </script>

@@ -23,6 +23,7 @@ Select pairs of identical **open** tiles to clear the board. A tile is open if n
 - **Three game modes:** *Easy* (Hint, Undo, Shuffle up to 3× anytime, and matching tile highlights), *Standard* (Hint, Undo, Shuffle when stuck), and *Expert* (no helpers).
 - **Daily Challenge & 7 Challenge Modes:** one deterministic daily board and rule set per day with streak tracking, a monthly calendar, and best scores per challenge type.
 - **Visual customization:** 5 tilesets (*Modern*, *Classic*, *Minimal*, *Cyber Neon*, *Imperial Jade*), light and dark tiles, 3D depth, drop shadows, 14 color themes, procedural backgrounds/patterns, Zen mode, pan & zoom, portrait auto-rotation, and an interactive 5-step tutorial.
+- **Bilingual (Dutch default / English):** instant `NL` / `EN` toggle switch in the top bar (shortcut `L`) and Settings.
 - **Auto-save:** in-progress boards, best times, settings, and daily streaks are stored locally in `localStorage`.
 
 ### Daily Challenge Modes
@@ -49,6 +50,7 @@ Select pairs of identical **open** tiles to clear the board. A tile is open if n
 | Pause / continue | `P` / `Space` | Pause button |
 | New game / Daily challenge | `N` / `D` | New Game / Daily buttons |
 | Settings / Tiles info / Help / Zen | `S` / `I` / `H` / `Z` | Bottom bar buttons |
+| Switch language (Dutch / English) | `L` | `NL` / `EN` switch |
 
 ## Requirements
 

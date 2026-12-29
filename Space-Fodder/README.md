@@ -30,6 +30,10 @@ Everything in the game is original and generated in code: art, sound, music, nam
 </tr>
 </table>
 
+## Trailer
+
+[Watch the Space Fodder trailer](https://share.synthesia.io/f6b989a8-61fc-5155-80c0-1f750573a792) (about 1 minute, made with Synthesia)
+
 ## Play
 
 There is no build step. Open `index.html` in a browser, or serve the folder:

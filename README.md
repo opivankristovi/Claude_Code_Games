@@ -1,8 +1,8 @@
 # Claude Code Games
 
-A collection of browser games, mostly retro-inspired arcade games, built with Claude Code (Opus 5.5).
+A collection of browser games, mostly retro-inspired arcade games, built with Claude Code Opus 5.5 (back in the day, when this was still allowed).
 
-Each game is one self-contained `index.html`, except Tuxemon 3D and Space Fodder, which split their code into `css/` and `js/` files next to their `index.html`. There is no build step, no bundler and no game asset files: every model, texture, level and sound effect is generated in code at runtime. Neon Arkanoid, Space Fodder and Tardigrades draw on a plain 2D `<canvas>` (Tardigrades with a painted 3D look). The other games render in 3D with [three.js](https://threejs.org/), loaded from a CDN (r128 for Shakur Boy, r160–r169 for the rest).
+Each game is one self-contained `index.html`, except Tuxemon 3D and Space Fodder, which split their code into `css/` and `js/` files next to their `index.html`. There is no build step, no bundler and no game asset files: every model, texture, level and sound effect is generated in code at runtime. Neon Arkanoid, Space Fodder and Tardigrades draw on a plain 2D `<canvas>` (Tardigrades with a painted 3D look), while Mah renders 3D-styled tiles as inline SVG. The other games render in 3D with [three.js](https://threejs.org/), loaded from a CDN (r128 for Shakur Boy, r160–r169 for the rest).
 
 Each folder also has a square logo, `icon.svg`, with PNG exports (`icon-512.png`, `icon-192.png`, `apple-touch-icon.png`) for buttons, launchers and home-screen shortcuts. Each page links it as its favicon and touch icon.
 
@@ -13,6 +13,7 @@ Each folder also has a square logo, `icon.svg`, with PNG exports (`icon-512.png`
 | **Sandstorm Circuit** | [`PodRace/`](PodRace/README.md) | Combat podracing (Star Wars Episode I: Racer remake) |
 | **Daido Dog Sim** | [`DaidoSim/`](DaidoSim/README.md) | Dog life sim / exploration |
 | **Neon Arkanoid** | [`Arkanoid/`](Arkanoid/README.md) | Brick breaker |
+| **Mah** | [`MahJong/`](MahJong/README.md) | Mahjong solitaire (Shanghai / Mah remake) |
 | **Shakur Boy: Shroom Run 3D** | [`Shakur-Boy/`](Shakur-Boy/README.md) | Maze chase (Pac-Man style) |
 | **Tuxemon 3D** | [`Tuxemon-3D/`](Tuxemon-3D/README.md) | Monster-catching RPG (Tuxemon remake) |
 | **Space Fodder** | [`Space-Fodder/`](Space-Fodder/README.md) | Top-down squad shooter (Cannon Fodder style) |
@@ -32,6 +33,7 @@ Each folder also has a square logo, `icon.svg`, with PNG exports (`icon-512.png`
 - Sandstorm Circuit: <https://opivankristovi.github.io/Claude_Code_Games/PodRace/>
 - Daido Dog Sim: <https://opivankristovi.github.io/Claude_Code_Games/DaidoSim/>
 - Neon Arkanoid: <https://opivankristovi.github.io/Claude_Code_Games/Arkanoid/>
+- Mah: <https://opivankristovi.github.io/Claude_Code_Games/MahJong/>
 - Shakur Boy: <https://opivankristovi.github.io/Claude_Code_Games/Shakur-Boy/>
 - Tuxemon 3D: <https://opivankristovi.github.io/Claude_Code_Games/Tuxemon-3D/>
 - Space Fodder: <https://opivankristovi.github.io/Claude_Code_Games/Space-Fodder/>
@@ -54,11 +56,11 @@ Opening `index.html` directly from disk will usually work too, but a local serve
 
 ### Requirements
 
-- A modern browser (current Chrome, Edge, Firefox or Safari). All games except Neon Arkanoid, Space Fodder and Tardigrades need WebGL (Parcour Hobbits falls back to a 2D renderer without it).
-- An internet connection for the 3D games: three.js (and, for most of them, Google Fonts) load from CDNs. Neon Arkanoid needs no external files.
+- A modern browser (current Chrome, Edge, Firefox or Safari). All games except Neon Arkanoid, Space Fodder, Tardigrades and Mah need WebGL (Parcour Hobbits falls back to a 2D renderer without it).
+- An internet connection for the 3D games: three.js (and, for most of them, Google Fonts) load from CDNs. Neon Arkanoid and Mah need no external files.
 - A dedicated GPU is recommended for the 3D games. If Sandstorm Circuit stutters, press **Q** to switch to the faster graphics mode.
 - Katana Creed, X-Fighter and Sandstorm Circuit: keyboard + mouse, or a standard gamepad (Xbox, PlayStation, Switch Pro layouts); no touch controls.
-- Daido Dog Sim, Neon Arkanoid and Shakur Boy: keyboard (and mouse) or touch; no gamepad support.
+- Daido Dog Sim, Neon Arkanoid, Mah and Shakur Boy: keyboard (and mouse) or touch; no gamepad support.
 - Tuxemon 3D: keyboard, with mouse for the menus; no touch or gamepad support.
 - Space Fodder: mouse and keyboard, or touch; no gamepad support.
 - Ass Monkey Empire: keyboard or a standard gamepad; no touch controls.
@@ -204,6 +206,25 @@ Broken bricks sometimes drop capsules. Catch them with the paddle:
 | Start, launch ball, fire laser | Click / Space / Enter | Tap |
 | Pause | P / Esc | — |
 | Mute | M | — |
+
+---
+
+## Mah
+
+A single-file remake of classic Mahjong Solitaire (*Shanghai*, 1986) based on the open-source [Mah](https://github.com/ffalt/mah). Clear the board by matching open pairs of tiles across **84 built-in layouts** or a **seeded random board generator** with vertical and horizontal symmetry options. Choose between *Solvable* and *Random* board deals and three difficulty modes (*Easy*, *Standard* and *Expert*).
+
+Includes a **Daily Challenge** with one shared board and rule set each day, local streak tracking, a result calendar, and seven distinct challenge modes (*Midas Match*, *Sparkstone*, *Match Rush*, *Fortune Hunt*, *Running Sand*, *The Purge* and *Blackout*). Five tilesets, light/dark 3D tile styles, 14 color themes, procedural backgrounds, Zen mode, pan/zoom, portrait auto-rotation and an interactive 5-step tutorial are all generated in code, with state saved in `localStorage`.
+
+### Controls
+
+| Action | Keyboard / mouse | Touch |
+| --- | --- | --- |
+| Select / match tile | Click tile, or arrows + Enter / Space | Tap tile |
+| Zoom & pan board | Mouse wheel + drag | Pinch + drag |
+| Hint · undo · shuffle | T · U · M | Hint · Undo · Shuffle buttons |
+| New game · Daily challenge | N · D | New Game · Daily buttons |
+| Pause · Zen mode | P / Space · Z | Pause · Zen buttons |
+| Settings · Tiles info · Help | S · I · H | Bottom bar buttons |
 
 ---
 
@@ -372,6 +393,10 @@ In two-player games player 1 uses W A S D, Space, E and Q, and player 2 the arro
 │   └── README.md
 ├── Looney_Soapbox_64/
 │   ├── index.html   # Soapbox Scramble 64
+│   ├── icon.svg     # game logo (+ icon-512.png, icon-192.png, apple-touch-icon.png)
+│   └── README.md
+├── MahJong/
+│   ├── index.html   # Mah - Mahjong Solitaire
 │   ├── icon.svg     # game logo (+ icon-512.png, icon-192.png, apple-touch-icon.png)
 │   └── README.md
 ├── Parcour Hobbits/

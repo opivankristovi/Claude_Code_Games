@@ -1,45 +1,32 @@
 const { performance } = require('perf_hooks');
 
-function benchSplice(count) {
-  let ripples = [];
-  for (let i = 0; i < count; i++) {
-    ripples.push({ t: Math.random() * 2 }); // some will be removed
-  }
+function benchmarkSplice(n) {
+  let puddles = Array.from({length: n}, (_, i) => ({ id: i }));
   const start = performance.now();
-  for (let j = 0; j < 1000; j++) {
-    let copy = [...ripples];
-    for (let i = copy.length - 1; i >= 0; i--) {
-      const r = copy[i];
-      if (r.t >= 1) {
-        copy.splice(i, 1);
-      }
-    }
+  for (let i = puddles.length - 1; i >= 0; i--) {
+    puddles.splice(i, 1);
   }
-  return performance.now() - start;
+  const end = performance.now();
+  return end - start;
 }
 
-function benchSwap(count) {
-  let ripples = [];
-  for (let i = 0; i < count; i++) {
-    ripples.push({ t: Math.random() * 2 });
-  }
+function benchmarkSwapPop(n) {
+  let puddles = Array.from({length: n}, (_, i) => ({ id: i }));
   const start = performance.now();
-  for (let j = 0; j < 1000; j++) {
-    let copy = [...ripples];
-    for (let i = copy.length - 1; i >= 0; i--) {
-      const r = copy[i];
-      if (r.t >= 1) {
-        const last = copy.pop();
-        if (i < copy.length) {
-          copy[i] = last;
-        }
-      }
+  for (let i = puddles.length - 1; i >= 0; i--) {
+    if (i !== puddles.length - 1) {
+      puddles[i] = puddles[puddles.length - 1];
     }
+    puddles.pop();
   }
-  return performance.now() - start;
+  const end = performance.now();
+  return end - start;
 }
 
-const n = 10000;
-console.log(`Array size: ${n}`);
-console.log(`Splice time: ${benchSplice(n).toFixed(2)} ms`);
-console.log(`Swap time:   ${benchSwap(n).toFixed(2)} ms`);
+const n = 100000;
+const spliceTime = benchmarkSplice(n);
+const swapPopTime = benchmarkSwapPop(n);
+
+console.log(`Splice time: ${spliceTime.toFixed(4)} ms`);
+console.log(`Swap & Pop time: ${swapPopTime.toFixed(4)} ms`);
+console.log(`Improvement: ${((spliceTime - swapPopTime) / spliceTime * 100).toFixed(2)}%`);

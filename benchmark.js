@@ -1,23 +1,32 @@
-const fs = require('fs');
-const jsdom = require("jsdom");
-const { JSDOM } = jsdom;
-const THREE = require('three');
+const { performance } = require('perf_hooks');
 
-// Read the index.html
-const html = fs.readFileSync('DaidoSim/index.html', 'utf8');
-const dom = new JSDOM(html);
-const document = dom.window.document;
-
-// Extract JS
-const scriptMatches = html.match(/<script type="module">([\s\S]*?)<\/script>/);
-if (!scriptMatches) {
-  console.error('Could not find script block');
-  process.exit(1);
+function benchmarkSplice(n) {
+  let puddles = Array.from({length: n}, (_, i) => ({ id: i }));
+  const start = performance.now();
+  for (let i = puddles.length - 1; i >= 0; i--) {
+    puddles.splice(i, 1);
+  }
+  const end = performance.now();
+  return end - start;
 }
 
-let scriptContent = scriptMatches[1];
+function benchmarkSwapPop(n) {
+  let puddles = Array.from({length: n}, (_, i) => ({ id: i }));
+  const start = performance.now();
+  for (let i = puddles.length - 1; i >= 0; i--) {
+    if (i !== puddles.length - 1) {
+      puddles[i] = puddles[puddles.length - 1];
+    }
+    puddles.pop();
+  }
+  const end = performance.now();
+  return end - start;
+}
 
-// We need to extract the `blob` function and dependencies
-// We can just evaluate the script in a context where THREE is defined.
-// Actually, it's an ES module so evaluating it entirely might start the game loop.
-// Let's just extract the `blob` function text and some required utilities.
+const n = 100000;
+const spliceTime = benchmarkSplice(n);
+const swapPopTime = benchmarkSwapPop(n);
+
+console.log(`Splice time: ${spliceTime.toFixed(4)} ms`);
+console.log(`Swap & Pop time: ${swapPopTime.toFixed(4)} ms`);
+console.log(`Improvement: ${((spliceTime - swapPopTime) / spliceTime * 100).toFixed(2)}%`);
